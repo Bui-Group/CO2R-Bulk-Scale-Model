@@ -1,0 +1,31 @@
+# Alternative values for the register switches (guide section 29.6, R1-R7): the primary sources' values where the
+# reference model differs from them. The reference's own values stay the defaults (user decision 7, 2026-10-12);
+# these are read only when a switch selects them, to report the effect. Every value was read from the opened PDF
+# (docs/primary_source_verification.md gives the page, table or equation).
+id,switch,value_SI,unit,primary_source,doi,where
+R1.cl0,INIT_CL=2000,2000,mol/m^3,"Doyle, Newman, Gozdz, Schmutz, Tarascon, J. Electrochem. Soc. 143, 1890 (1996)",10.1149/1.1836921,"Table II: c0 = 2.00 mol/dm3 (cell 1)"
+R2.sep_epsl,SEP_MODEL=doyle96,1.0,1,"Doyle et al. 1996",10.1149/1.1836921,"Appendix A, p. 1902: in the separator j_n = 0 and epsilon = 1"
+R3.sigma_pos,SIGMA_POS=doyle96_effective,0.6,S/m,"Doyle et al. 1996",10.1149/1.1836921,"p. 1892: measured porous-electrode conductivity 6.0e-3 S/cm (the matrix value 0.038 S/cm is Table I)"
+R5.rp_pos,RP_POS=8.5e-6,8.5e-6,m,"Doyle et al. 1996",10.1149/1.1836921,"Table II: R_s = 8.5 um (positive)"
+R6.B1.a0,OCP_POS=doyle96_B1,4.19829,V,"Doyle et al. 1996",10.1149/1.1836921,"Eq. B-1, p. 1902: U = a0 + a1 tanh(b1 y + b2) - a2 [(a3 - y)^b3 - a4] - a5 exp(b4 y^8) + a6 exp[b5 (y - a7)]"
+R6.B1.a1,OCP_POS=doyle96_B1,0.0565661,V,"Doyle et al. 1996",10.1149/1.1836921,"Eq. B-1"
+R6.B1.b1,OCP_POS=doyle96_B1,-14.5546,1,"Doyle et al. 1996",10.1149/1.1836921,"Eq. B-1"
+R6.B1.b2,OCP_POS=doyle96_B1,8.60942,1,"Doyle et al. 1996",10.1149/1.1836921,"Eq. B-1"
+R6.B1.a2,OCP_POS=doyle96_B1,0.0275479,V,"Doyle et al. 1996",10.1149/1.1836921,"Eq. B-1"
+R6.B1.a3,OCP_POS=doyle96_B1,0.998432,1,"Doyle et al. 1996",10.1149/1.1836921,"Eq. B-1"
+R6.B1.b3,OCP_POS=doyle96_B1,-0.492465,1,"Doyle et al. 1996",10.1149/1.1836921,"Eq. B-1"
+R6.B1.a4,OCP_POS=doyle96_B1,1.90111,1,"Doyle et al. 1996",10.1149/1.1836921,"Eq. B-1"
+R6.B1.a5,OCP_POS=doyle96_B1,0.157123,V,"Doyle et al. 1996",10.1149/1.1836921,"Eq. B-1"
+R6.B1.b4,OCP_POS=doyle96_B1,-0.04738,1,"Doyle et al. 1996",10.1149/1.1836921,"Eq. B-1"
+R6.B1.a6,OCP_POS=doyle96_B1,0.810239,V,"Doyle et al. 1996",10.1149/1.1836921,"Eq. B-1"
+R6.B1.b5,OCP_POS=doyle96_B1,-40.0,1,"Doyle et al. 1996",10.1149/1.1836921,"Eq. B-1"
+R6.B1.a7,OCP_POS=doyle96_B1,0.133875,1,"Doyle et al. 1996",10.1149/1.1836921,"Eq. B-1"
+R7.c1,DUDT_NEG=sw2003,344.1347148,mV/K,"V. Srinivasan, C.Y. Wang, J. Electrochem. Soc. 150, A98 (2003)",10.1149/1.1526512,"Eq. 8, p. A100 (read from the page image): dU/dT = c1 exp(b1 x + b2)/(1 + c2 exp(b3 x + b4)) + c3 x + c4 x^2 + c5, in mV/K (units: Fig. 2b, p. A101)"
+R7.b1,DUDT_NEG=sw2003,-32.9633287,1,"Srinivasan & Wang 2003",10.1149/1.1526512,"Eq. 8"
+R7.b2,DUDT_NEG=sw2003,8.316711484,1,"Srinivasan & Wang 2003",10.1149/1.1526512,"Eq. 8"
+R7.c2,DUDT_NEG=sw2003,749.0756003,1,"Srinivasan & Wang 2003",10.1149/1.1526512,"Eq. 8"
+R7.b3,DUDT_NEG=sw2003,-34.79099646,1,"Srinivasan & Wang 2003",10.1149/1.1526512,"Eq. 8"
+R7.b4,DUDT_NEG=sw2003,8.887143624,1,"Srinivasan & Wang 2003",10.1149/1.1526512,"Eq. 8"
+R7.c3,DUDT_NEG=sw2003,-0.8520278805,mV/K,"Srinivasan & Wang 2003",10.1149/1.1526512,"Eq. 8"
+R7.c4,DUDT_NEG=sw2003,0.362299229,mV/K,"Srinivasan & Wang 2003",10.1149/1.1526512,"Eq. 8"
+R7.c5,DUDT_NEG=sw2003,0.2698001697,mV/K,"Srinivasan & Wang 2003",10.1149/1.1526512,"Eq. 8"

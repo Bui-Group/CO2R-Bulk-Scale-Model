@@ -1,0 +1,26 @@
+name = "LiIon3D"
+uuid = "25f8139b-bbb6-4291-a52e-2992605ef583"
+version = "0.1.0"
+
+[deps]
+AlgebraicMultigrid = "2169fc97-5a83-5252-b627-83903c6c433c"
+Dates = "ade2ca70-3891-5945-98fb-dc099432e06a"
+ForwardDiff = "f6369f11-7733-5829-9624-2563aa707210"
+IncompleteLU = "40713840-3770-5561-ab4c-a76e7d0d7895"
+Krylov = "ba0b0d4f-ebba-5204-a429-3ac8c609bfb7"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+Pardiso = "46dd5b70-b6fb-5a00-ae2d-e8fea33afaf2"
+Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
+SHA = "ea8e919c-243c-51af-8825-aaa63cd721ce"
+Serialization = "9e88b42a-f829-5b0c-bbe9-9e923198166b"
+SparseArrays = "2f01184e-e22b-5df5-ae63-d93ebab69eaf"
+TOML = "fa267f1f-6049-4f14-aa54-33bafae1ed76"
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[compat]
+AlgebraicMultigrid = "2.0.2"
+ForwardDiff = "0.10, 1"
+IncompleteLU = "0.2.1"
+Krylov = "0.10.11"
+Pardiso = "1.1.2"
+julia = "1.10"

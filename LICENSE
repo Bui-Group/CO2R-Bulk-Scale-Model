@@ -1,11 +1,20 @@
-The MIT License below applies to the Julia source code in this repository
-(the files with the .jl extension). Other files in this repository are not
-covered by it.
-
-MIT License
-
 Copyright © 2026 New York University
 Copyright © 2026 The University of British Columbia
+
+This repository holds the material of three models: the CO₂ reduction model, the lithium-ion
+cell (Lithium_Ion/) and the syngas burner (Syngas_Burner/). Two licenses apply, by kind of file.
+Third-party content listed in Part 3 is not covered by either.
+
+
+PART 1. CODE: MIT LICENSE
+
+The MIT License below applies to the source code of all three models: the Julia (.jl), Python
+(.py), shell (.sh) and Windows batch (.bat) files, the COMSOL Java template (.java.in), and the
+files that configure or drive them (all .toml files, among them the Julia Project.toml and
+Manifest.toml files, the run files and the gate tables, and the HTML templates read by the
+scripts).
+
+MIT License
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -24,3 +33,81 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+PART 2. DOCUMENTS, DATA AND FIGURES: CC BY 4.0
+
+All other files written by the authors are licensed under the Creative Commons Attribution 4.0
+International License (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+(legal code: https://creativecommons.org/licenses/by/4.0/legalcode). This covers:
+
+- the implementation guides (Markdown and PDF), including the modified guides of the
+  planted-error study;
+- the build narratives and the build dialogues;
+- the README files;
+- data files (CSV, text and other tabular files), including the source data of the figures and
+  the parameter tables of the models (except the content listed in Part 3);
+- figures (PNG, SVG, PDF and other image files);
+- the authors' COMSOL model of CO₂ reduction
+  (COMSOL_Reference/AgenticPaper_PublishedModel.mph) and its exports. Opening the model file
+  needs COMSOL Multiphysics;
+- the exports of the authors' COMSOL re-solves of the syngas burner reference
+  (Syngas_Burner/code/comsol_reference/exports/), which are the authors' computed results. The
+  model they come from is the COMSOL Application Library model round_jet_burner (Application
+  Gallery ID 14881), which is not covered (Part 3).
+
+To attribute, cite the article that accompanies this repository (see README.md) and link to
+this repository.
+
+
+PART 3. THIRD-PARTY CONTENT (NOT COVERED)
+
+The following content is not covered by Part 1 or Part 2. It keeps its own terms, and the
+copyright notice above does not apply to it.
+
+1. COMSOL. COMSOL documentation, and COMSOL Application Gallery and Application Library models
+   and content taken from them or from their documentation: values, settings, equations, meshes
+   and results read from those models, their model reports or their documentation. This
+   includes, but is not limited to:
+   a. the reference values and settings in the lithium-ion and syngas burner guides;
+   b. in Lithium_Ion/code/, the values read from the stored results and the mesh of the
+      reference model file: data/comsol_reference/, data/xsec/, data/geometry_domains.csv,
+      data/thermal_lumped.csv, data/convective_boundaries.csv, data/decoded_cross_section.csv,
+      data/comsol_mesh_stats.csv, data/comsol_dof_count.csv, the reference values in
+      docs/stage4/targets_stage4.csv, and the mesh that scripts/stage5_export_mesh.py writes;
+   c. in Lithium_Ion/code/, the values and settings read from that model file and its
+      materials, in data/parameters.csv, data/protocol.csv, data/solver_settings.csv,
+      data/geometry.csv and data/tables/;
+   d. in Syngas_Burner/code/, the rows of data/parameters.csv whose status is "reference
+      setting", the M0 rows of data/tables/meshes.csv (status "reference setting"),
+      data/tables/reactions.csv, and data/tables/comsol_cp_table2.csv, transcribed from the
+      documentation of the "Syngas Combustion in a Round-Jet Burner" model;
+   e. in Source_Data/Source_Data_Fig5.xlsx, the node coordinates of the lithium-ion reference
+      mesh in sheet Fig. 5a and the reference values in sheets Fig. 5b and Fig. 5c.
+   The authors' COMSOL model of CO₂ reduction and the exports of the authors'
+   re-solves of the syngas burner reference are not third-party content (Part 2). The scripts
+   that read or re-solve the reference models are code and fall under Part 1. The reference
+   models are available from COMSOL (Application Gallery IDs 124881 and 14881). COMSOL and
+   COMSOL Multiphysics are trademarks of COMSOL AB.
+
+2. Experimental data.
+   a. Flame A measurements of the TNF Workshop (Sandia/ETH-Zurich CO/H2/N2 flame data,
+      release 1.1), in Syngas_Burner/code/data/flameA/ and in sheets Fig. 5e and Fig. 5f of
+      Source_Data/Source_Data_Fig5.xlsx, values derived from them in
+      Syngas_Burner/code/docs/flameA_diagnosis/, and the measurement uncertainties taken from
+      its documentation, in Syngas_Burner/code/data/validation/flameA_uncertainty.csv. Source:
+      https://tnfworkshop.org/data-archives/simplejet/sandchn/. The documentation of the release
+      asks users to contact R. S. Barlow (Sandia National Laboratories) if they download or use
+      the data, and asks that publications using the data cite R. S. Barlow et al.,
+      "Sandia/ETH-Zurich CO/H2/N2 Flame Data - Release 1.1" (2002), and its references [1] and
+      [7]: R. S. Barlow, G. J. Fiechtner, C. D. Carter and J.-Y. Chen, Combust. Flame 120,
+      549-569 (2000); M. Flury, PhD thesis, ETH Zurich (Diss. ETH Nr. 13312, 1999).
+   b. The experimental partial current densities of Romiluyi et al., Electrochem. Sci. Adv. 3,
+      e2100186 (2023), reproduced in the CO₂ reduction implementation guide (its §16), in the
+      fitting code of the builds and in sheets Fig. 2a and Fig. 2b of
+      Source_Data/Source_Data_Fig2.xlsx. They remain under the terms of that publication.
+   c. Any other measured data reproduced here, which is cited where it is used.
+
+3. Excerpts from published works. Quotations, equations, tables and values reproduced from
+   published papers, books and reports, which are cited where they are used, remain under the
+   terms of their sources.

@@ -1,0 +1,7 @@
+# COMSOL 'Maximum and Minimum Values' table as printed in the model report (section 4.3.2)
+# Max/min volume of T in plot group pg23 (Temperature) at t = 6120 s; first row = min, second = max
+# the max location equals report 4.1.7 'Cut Point 3D 1' (0.0875, 0.013812, 0.16485) m
+# status: COMSOL model output (verification reference, not measured data)
+kind,x_m,y_m,z_m,T_degC
+min,0.004,0.00475,0.198,28.342
+max,0.0875,0.013812,0.16485,30.422

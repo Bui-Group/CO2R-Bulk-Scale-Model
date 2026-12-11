@@ -1,0 +1,9 @@
+# Flame A diagnosis: the spreading's worth in flame length, interpolated between F_BETA on (L_f 58.36 D) and off (40.46 D) on M0 at the
+# fraction at which flame A's LDV value sits (an estimate; u in m/s, r_1/2 in mm; model Favre, LDV Reynolds).
+measure,F_BETA_on,F_BETA_off,flame_A,fraction_on_to_off,dL_f_D
+axis u at 40 D,47.13,28.46,40.60,0.350,-6.26
+axis u at 50 D,35.15,17.72,30.47,0.268,-4.80
+axis u at 60 D,26.40,12.31,21.96,0.315,-5.64
+r_1/2 at 40 D,8.48,12.66,11.21,0.654,-11.70
+r_1/2 at 50 D,11.00,18.06,13.93,0.415,-7.43
+r_1/2 at 60 D,13.78,23.83,17.04,0.325,-5.81

@@ -1,0 +1,12 @@
+# Element composition of the six species (atoms per molecule), read from their chemical formulas; species order of the guide
+# (conventions: CO, O2, CO2, H2, H2O, N2; N2 is the closure species). Used for element mass fractions, Bilger's beta (the
+# oxygen demand per C atom of CO2 and per H atom of H2O) and the atomic weights of guide sec. 5.5 (W_O = M_O2/2, W_H = M_H2/2,
+# W_N = M_N2/2, W_C = M_CO2 - M_O2). Status: definition (the chemical formulas of NASA/TP-2002-211556 Appendix D records).
+# Added by the Stage-0 build (finding F0-3) so that no stoichiometric integer is typed into src/.
+species,C,H,O,N
+CO,1,0,1,0
+O2,0,0,2,0
+CO2,1,0,2,0
+H2,0,2,0,0
+H2O,0,2,1,0
+N2,0,0,0,2

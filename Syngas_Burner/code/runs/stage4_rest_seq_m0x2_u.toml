@@ -1,0 +1,40 @@
+# From rest to M0×2 through M0, first order first (operator, 2026-11-23; O-35): the one-run route from rest on M0 (its first-order
+# case reused if cached), its first-order state prolonged to M0×2 (§7.3 row 5), swept there at first order (PTC_STEP = :segregated,
+# at least 10 sweeps), handed to the coupled first-order march, then the second-order jump of the model of record on M0×2. The
+# second-order sweeps from the prolonged second-order state (runs/stage4_rest_seq_m0x2.toml) kept failing the species block's
+# linear residual. Check: the states against M0x2/upwind1 and M0x2/default.
+stage = 4
+mesh  = "all"
+name  = "restseqM0x2u"
+
+[switches]
+REACTIONS = "on"
+ENERGY = "solve"
+WALL_TREATMENT = "wallfunction"
+WF_FORM = "blended"
+LOCAL_DTAU = "factors"
+DTAU_SOURCE = "kgrowth_relax"
+TRACE_UPDATE = "log1p"
+SPECIES_NORM = "yequiv"
+MERIT_SCALE = "massflux"
+CFL_GROWTH = "easy"
+
+[numerics]
+max_iter_ptc = 40.0
+
+[ptc]
+seg_handover = 0.03
+seg_cfl_max = 200
+seg_jac = "sweep"
+seg_min_sweeps = 10
+
+[stage4]
+coarse = "M0"
+fine = "M0x2"
+reuse_steady = true
+steady_after_stagnation = true
+cases = [
+  { name = "rest-js200t", mesh = "M0", start = "coflow-k0", switches = { CONVECTION = "upwind1", PTC_STEP = "segregated" } },
+  { name = "seq-x2u", mesh = "M0x2", start = "prolong:M0/rest-js200t", switches = { CONVECTION = "upwind1", PTC_STEP = "segregated" } },
+  { name = "seq-x2u-jump", mesh = "M0x2", start = "case:M0x2/seq-x2u", numerics = { max_halvings = 2.0 } },
+]

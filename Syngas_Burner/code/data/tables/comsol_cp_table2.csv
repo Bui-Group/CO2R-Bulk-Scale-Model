@@ -1,0 +1,10 @@
+# The reference's own heat capacities and enthalpies of formation, from its documentation (models.cfd.round_jet_burner.pdf,
+# Tables 1-2, p. 7; "COMSOL" columns). Status: reference setting (used only by the diagnostic PROPS_CP = :comsol_ratio,
+# guide sec. 5.2, and by the agreement budget, sec. 19.5; never as model physics).
+species,dHf298_kJ_mol,cp300_J_molK,cp2000_J_molK,page
+N2,0,29.142,36.368,7
+H2,0,28.857,34.528,7
+O2,0,29.395,37.882,7
+H2O,-241.82,33.602,51.193,7
+CO,-110.53,29.136,36.591,7
+CO2,-393.98,37.225,61.078,7

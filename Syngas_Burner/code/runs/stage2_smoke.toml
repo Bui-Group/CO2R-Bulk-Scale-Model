@@ -1,0 +1,23 @@
+# Smoke run of the Stage-2 driver on the 12 × 16 test mesh (every code path of run_stage2.jl end to end; no gate is read
+# from it). The "fine" mesh is T12x16 again, so prolongation is exercised as a same-mesh transfer.
+stage = 2
+mesh  = "smoke"
+name  = "T12x16"
+
+[switches]
+REACTIONS = "off"
+ENERGY = "frozen"
+WALL_TREATMENT = "wallfunction"
+WF_FORM = "blended"
+
+[stage2]
+coarse = "T12x16"
+fine = "T12x16f"
+cases = [
+  { name = "upwind1", mesh = "T12x16", switches = { CONVECTION = "upwind1" }, inlet_from_pipe = true },
+  { name = "default", mesh = "T12x16", start = "case:T12x16/upwind1", export_fields = true, inlet_from_pipe = true },
+  { name = "default", mesh = "T12x16", alias = "T12x16f", start = "prolong:T12x16/default", inlet_from_pipe = true },
+  { name = "eps-up", mesh = "T12x16", start = "case:T12x16/default", numerics = { upwind_eps = 1.0e-4 }, inlet_from_pipe = true },
+  { name = "diff-scale", mesh = "T12x16", start = "case:T12x16/default", numerics = { diff_scale = 1.1 }, inlet_from_pipe = true },
+  { name = "shear-harmonic", mesh = "T12x16", start = "case:T12x16/default", switches = { SHEAR_FACE_MEAN = "harmonic" }, inlet_from_pipe = true },
+]

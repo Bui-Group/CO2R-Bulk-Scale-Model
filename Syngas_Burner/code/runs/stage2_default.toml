@@ -1,0 +1,62 @@
+# Stage 2 run file (guide §14.4): the cold jet in 2D on M0 and M0x2 (REACTIONS = :off, ENERGY = :frozen; wall functions,
+# WF_FORM = :blended). The continuation sequence of §7.4: :upwind1 from the §7.3 initial state (CFL0 100: device 4), :vanalbada from it
+# (CFL0 10), M0x2 from the prolonged M0 state (CFL0 10); the smoothing gates, the budget run and the ablation each from the
+# converged M0 production state (§7.4 step 4). Each case is cached in output_stage2/<mesh>/<case>/; the study's gate table,
+# summary and exports go to output_stage2/all/default/.
+stage = 2
+mesh  = "all"
+name  = "default"
+
+[switches]
+REACTIONS = "off"
+ENERGY = "frozen"
+WALL_TREATMENT = "wallfunction"
+WF_FORM = "blended"
+# species in Y (F2-8, the Stage-2 default) and F2-5's outlet split (the default); the path devices the M0 probes showed are
+# needed, added one at a time (build_history/BUILD_DIALOGUE.md, the device table): 1, per-cell Δτ factors (F2-6);
+# 2, the k-growth cap Δτ_c ≤ τ/λ_c (F2-6b); 3 and 4 in [numerics]. None changes a converged state.
+LOCAL_DTAU = "factors"
+DTAU_SOURCE = "kgrowth"
+
+[numerics]
+max_iter_ptc = 40.0        # device 3 (F1-3's): the wall cells' ω climbs e⁶–e⁸ to the penalty target under the ℓ guard
+cfl0 = 100.0               # device 4 (F1-3's): starts from the §7.3 state; continuations keep cfl0_continuation = 10
+
+[stage2]
+coarse = "M0"
+fine = "M0x2"
+reuse_steady = true        # a case's steady.bin from a run with the same src, data, switches and numerics is reused
+# device 5: on stagnation, the §12.4 end-of-march steady solve from the last accepted state (run 0118: M0/default's march
+# stagnated at μ ≈ 8.8e-3, CFL ≈ 50, every pseudo-step converging in one iteration; worst rows in the strip at the outlet)
+steady_after_stagnation = true
+# fbeta-off, wf-log and shear-harmonic keep the full window of 50 (run 0239: fbeta-off and wf-log stagnated at 20 steps and
+# their steady solves stalled; shear-harmonic's inlet pipe solve failed at device 4's CFL0, now Stage 1's)
+# with device 5 the stagnation window of the continuations is 20 pseudo-steps (stagnation_steps per case; M0 :upwind1 and
+# M0/default keep 50 so their cached states stay reusable): M0/default plateaued from step 21 and waited 30 steps for it
+cases = [
+  { name = "upwind1", mesh = "M0", switches = { CONVECTION = "upwind1" } },
+  # the guide's direct jump (§7.4 step 3; its θ_lim ladder follows automatically if it fails). The failures of runs 0029 and
+  # 0055 came from the :upwind1 Jacobian pattern reused for :vanalbada (a driver bug), not from the scheme
+  { name = "default", mesh = "M0", start = "case:M0/upwind1", export_fields = true },
+  # the fine mesh next (G2.6, G2.10 use it); the M0 continuations below start from M0/default whatever it does
+  { name = "default", mesh = "M0x2", start = "prolong:M0/default", export_fields = true, numerics = { stagnation_steps = 20.0 } },
+  # G2.7 smoothing and wall gates (task 8) and the E_props budget run
+  { name = "eps-up", mesh = "M0", start = "case:M0/default", numerics = { stagnation_steps = 20.0, upwind_eps = 1.0e-4 } },
+  { name = "eps-lim", mesh = "M0", start = "case:M0/default", numerics = { stagnation_steps = 20.0, limiter_eps = 1.0e-4 } },
+  { name = "eps-chi", mesh = "M0", start = "case:M0/default", numerics = { stagnation_steps = 20.0, fbeta_eps = 1.0e-8 } },
+  { name = "gpen-1e5", mesh = "M0", start = "case:M0/default", numerics = { stagnation_steps = 20.0, gamma_pen = 1.0e5 } },
+  { name = "diff-scale", mesh = "M0", start = "case:M0/default", numerics = { stagnation_steps = 20.0, diff_scale = 1.1 } },
+  # ablation (task 9), one switch at a time; the wall switches also with their own Stage-1 inlet profile
+  # fbeta-off and shear-harmonic by the other continuation of §7.4: the switch at :upwind1 from the converged :upwind1 state,
+  # then :vanalbada (run 0612: from M0/default both stagnated with μ rising and their steady solves stalled)
+  { name = "fbeta-off-u1", mesh = "M0", start = "case:M0/upwind1", switches = { CONVECTION = "upwind1", F_BETA = "off" }, numerics = { stagnation_steps = 50.0 } },
+  { name = "fbeta-off", mesh = "M0", start = "case:M0/fbeta-off-u1", switches = { F_BETA = "off" }, numerics = { stagnation_steps = 50.0 } },
+  { name = "chiw-shat", mesh = "M0", start = "case:M0/default", switches = { CHI_W_TENSOR = "Shat" }, numerics = { stagnation_steps = 20.0 } },
+  { name = "tke-off", mesh = "M0", start = "case:M0/default", switches = { TKE_IN_STRESS = "off" }, numerics = { stagnation_steps = 20.0 } },
+  { name = "sct-const", mesh = "M0", start = "case:M0/default", switches = { SCT_MODEL = "constant" }, numerics = { stagnation_steps = 20.0 } },
+  { name = "coflow-air", mesh = "M0", start = "case:M0/default", switches = { COFLOW_O2 = "air" }, numerics = { stagnation_steps = 20.0 } },
+  { name = "wf-log", mesh = "M0", start = "case:M0/default", switches = { WF_FORM = "log" }, inlet_from_pipe = true, numerics = { stagnation_steps = 50.0 } },
+  # Stage-1 gate item 1 (F1-4): the harmonic face mean (momentum and the 2D corner shear), with its own inlet profile
+  { name = "shear-harmonic-u1", mesh = "M0", start = "case:M0/upwind1", switches = { CONVECTION = "upwind1", SHEAR_FACE_MEAN = "harmonic" }, inlet_from_pipe = true, numerics = { stagnation_steps = 50.0 } },
+  { name = "shear-harmonic", mesh = "M0", start = "case:M0/shear-harmonic-u1", switches = { SHEAR_FACE_MEAN = "harmonic" }, inlet_from_pipe = true, numerics = { stagnation_steps = 50.0 } },
+]

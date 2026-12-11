@@ -1,0 +1,21 @@
+# LiPF6 in 1:2 EC:DMC with p(VdF-HFP) (plasticized polymer electrolyte): kappa(c) [S/m] vs c/c_ref, c_ref = 1000 mol m^-3
+# COMSOL: mat4 > Electrolyte conductivity > Interpolation 1 (sigmal_int1); interpolation/extrapolation: COMSOL defaults
+# COMSOL-stated source: M. Doyle, J. Newman, A.S. Gozdz, C.N. Schmutz, J.-M. Tarascon, J. Electrochem. Soc. 143, 1890 (1996), doi 10.1149/1.1836921
+# status: verified: equals Doyle 1996 Eq. 2 (p. 1891) at every point to 4 digits; Eq. 2 is stated valid for 0.10-4.0 M
+c_over_cref,kappa_S_per_m
+0,0.0108
+0.2000,0.1259
+0.4000,0.2055
+0.6000,0.2553
+0.8000,0.2810
+1.0000,0.2873
+1.2000,0.2788
+1.4000,0.2595
+1.6000,0.2331
+1.8000,0.2027
+2.0000,0.1710
+2.200,0.1403
+2.4000,0.1123
+2.6000,0.0885
+2.8000,0.0696
+3.0000,0.0563

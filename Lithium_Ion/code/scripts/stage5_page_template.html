@@ -1,0 +1,697 @@
+<title>Stage 5 Jelly Roll Results</title>
+<style>
+:root{--bg:#f6f5f1;--panel:#ffffff;--ink:#1c1e22;--muted:#5b6270;--line:#dad6cb;--accent:#2457a6;--pass:#1f7a35;--fail:#b3261e;
+--ours:#d1495b;--ref:#2457a6;--ref2:#5f8f3e;--grid:#ebe8df;--chip:#eef1f6;--vbg:#e9e7e0;--edge:#1c1e22}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161a;--panel:#1c1f25;--ink:#e6e8ec;--muted:#9ba3b1;
+--line:#31353d;--accent:#7ea9ff;--pass:#5cc27a;--fail:#ff7b70;--ours:#ff7d8c;--ref:#7ea9ff;--ref2:#a6d58b;--grid:#2a2e35;
+--chip:#262b34;--vbg:#191b1f;--edge:#0b0c0e}}
+:root[data-theme="dark"]{--bg:#14161a;--panel:#1c1f25;--ink:#e6e8ec;--muted:#9ba3b1;--line:#31353d;--accent:#7ea9ff;--pass:#5cc27a;
+--fail:#ff7b70;--ours:#ff7d8c;--ref:#7ea9ff;--ref2:#a6d58b;--grid:#2a2e35;--chip:#262b34;--vbg:#191b1f;--edge:#0b0c0e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'IBM Plex Sans',system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+h1,h2,h3{font-family:'IBM Plex Sans Condensed','IBM Plex Sans',sans-serif;font-weight:600;line-height:1.2}
+h1{font-size:30px;margin:6px 0 4px}h2{font-size:22px;margin:38px 0 10px;padding-top:6px;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:18px 0 6px}
+p,li{color:var(--ink)} .muted{color:var(--muted)} .small{font-size:13px}
+code,.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12.5px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.tile .v{font:600 22px/1.2 'IBM Plex Sans Condensed',sans-serif}.tile .k{font-size:12.5px;color:var(--muted)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;background:var(--panel);font-size:13.5px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.03em}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff}
+.pass{background:var(--pass)}.fail{background:var(--fail)}.cmpb{background:#5f6673}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+.controls{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:8px;font-size:13.5px}
+.controls label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+select,button,input[type=range]{font:inherit;font-size:13px}
+select,button{background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+button{cursor:pointer}button:hover{border-color:var(--accent)}
+.grp{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px}
+#view{position:relative;width:100%;height:560px;background:var(--vbg);border-radius:6px;overflow:hidden;touch-action:none}
+#view canvas{display:block}
+#hover{min-height:22px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--muted);margin-top:6px}
+.cbar{display:flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:12px;margin-top:6px;flex-wrap:wrap}
+.cbar canvas{width:260px;max-width:60vw;height:14px;border:1px solid var(--line);border-radius:3px}
+.clip{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:center;font-size:13px;max-width:520px}
+.clip input{width:100%}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px}
+.card img{width:100%;height:auto;border-radius:4px;background:#000;cursor:zoom-in}
+.card .cap{font-size:13px;margin:6px 0}
+.card button{margin:2px 4px 2px 0}
+.plots{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.plot{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px}
+.plot h4{margin:0 0 4px;font:600 13.5px/1.3 'IBM Plex Sans Condensed',sans-serif}
+.plot svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:4px}
+#unroll{width:100%;height:auto;display:block;background:var(--vbg);border-radius:6px}
+#uhover{min-height:22px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--muted)}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+.lightbox img{max-width:100%;max-height:100%}
+.note{border-left:3px solid var(--accent);padding:4px 10px;margin:10px 0;font-size:13.5px;background:var(--panel)}
+@media (max-width:640px){#view{height:400px}h1{font-size:24px}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<main>
+<div class="small muted">3D prismatic Li-ion cell · Stage 5, the fully resolved cell on the decoded reference mesh</div>
+<h1>Stage 5 jelly-roll results</h1>
+<p id="intro">Full-cell run <code id="runname"></code>.</p>
+<div class="tiles" id="tiles"></div>
+
+<h2>Cell voltage against R1, the primary target</h2>
+<p class="small">R1 is the reference's decoded probe table (179 stored times) from its COMSOL 6.4 solve of 14 April 2026,
+the solve with the approximate heat of mixing. ΔE = ours − R1 at those times, by protocol segment (CV holds 4.2 V in
+both, so it is left out).</p>
+<div class="scroll"><table id="r1seg"><thead><tr><th>Series</th><th>CC discharge</th><th>Rest 1</th><th>CC charge</th><th>Rest 2</th></tr></thead><tbody></tbody></table></div>
+<p class="small muted" id="r1note"></p>
+
+<h2>Targets T1–T16</h2>
+<p class="small muted">From <code>docs/pptx/verification_targets.md</code>; ranges at the stated times over the same selections.</p>
+<div class="note small" id="twosolves"></div>
+<div class="scroll"><table id="targets"><thead><tr><th>ID</th><th>Quantity</th><th>Reference</th><th>Solve</th><th>This run</th><th></th><th>Without the heat of mixing</th><th>Tolerance</th></tr></thead><tbody></tbody></table></div>
+<p class="small muted">Badges: pass / fail for the targets of the solve this run reproduces (R1); within / outside (grey) for the comparisons with the earlier solve. The last column is the run without the heat of mixing (<code>s5_sp_full_pmass_refsteps</code>, the same extraction code), the model the earlier solve corresponds to.</p>
+
+<h2>The remaining voltage offset</h2>
+<div id="offset"></div>
+
+<h2>T13: where the local-SOC extremes sit</h2>
+<div id="t13"></div>
+
+<h2>Fields on the mesh</h2>
+<p class="small">One viewer for every map. Fields at the nodes of the decoded mesh (no smoothing); turbo colour scale over
+the visible part; hover for the node value. Use the slide buttons below to set the viewer to a COMSOL figure's field,
+time, selection and view.</p>
+<div class="panel">
+ <div class="controls">
+  <label>Field <select id="fsel"></select></label>
+  <label>Time <select id="tsel"></select></label>
+  <label><input type="checkbox" id="edges"> element edges</label>
+  <label><input type="checkbox" id="slaves"> ap1 slave nodes</label>
+  <label><input type="checkbox" id="f5"> F5 lines</label>
+  <button data-cam="iso">iso</button><button data-cam="top">top</button><button data-cam="front">front</button><button data-cam="side">side</button>
+ </div>
+ <div class="grp" id="groups"></div>
+ <div class="clip" style="margin:8px 0">
+  <span>clip x</span><input type="range" id="cx" min="0" max="1000" value="1000"><span class="mono" id="cxv"></span>
+  <span>clip y</span><input type="range" id="cy" min="0" max="1000" value="1000"><span class="mono" id="cyv"></span>
+  <span>clip z</span><input type="range" id="cz" min="0" max="1000" value="1000"><span class="mono" id="czv"></span>
+ </div>
+ <div id="view"></div>
+ <div class="cbar"><span id="cbname"></span><span id="cbmin"></span><canvas id="cb" width="260" height="14"></canvas><span id="cbmax"></span></div>
+ <div id="hover">hover the cell for a node value</div>
+ <div class="note small" id="vnote"></div>
+</div>
+<h3>COMSOL slide figures</h3>
+<p class="small muted">The slides F1–F13 come from the earlier COMSOL solve, without the heat of mixing (see the targets):
+comparisons for this run, not gates.</p>
+<div class="gallery" id="gallery"></div>
+
+<h2>The unrolled jelly roll</h2>
+<p class="small">Each layer on the unrolled sheet: s along the sheet from its outer end (meshgen2d.jl s(x, y)), z up to the
+tabs; at each of the 7 node layers, the mean over the layer's thickness at every node column, interpolated onto 1 mm bins. Field and time are the viewer's.
+Sheet coordinates in the work plane x_wp = X0 − X, y_wp = |Y − Y0| (roll 2 is roll 1's mirror image about Y0); a node on an
+interface between two materials has one position per side.</p>
+<div class="panel">
+ <div class="controls">
+  <label>Layer <select id="ulayer"></select></label>
+  <label>Roll <select id="uroll"><option value="1">roll 1</option><option value="2">roll 2</option><option value="0">both rolls</option></select></label>
+  <label>Window <select id="uwin"><option value="0">whole sheet</option><option value="600">600 mm</option><option value="150">150 mm</option><option value="50">50 mm</option></select></label>
+  <label style="flex:1;min-width:200px">offset <input type="range" id="uoff" min="0" max="1000" value="0" style="flex:1"></label>
+ </div>
+ <canvas id="unroll"></canvas>
+ <div class="cbar"><span id="ucbname"></span><span id="ucbmin"></span><canvas id="ucb" width="260" height="14"></canvas><span id="ucbmax"></span></div>
+ <div id="uhover"></div>
+ <div class="note small" id="unote"></div>
+</div>
+
+<h2>Line plots against the digitised slides</h2>
+<div class="legend"><span><i style="background:var(--ours)"></i>this run</span><span><i style="background:var(--ref)"></i>COMSOL, digitised slide (the earlier solve, without the heat of mixing)</span><span><i style="background:var(--ref2)"></i>COMSOL, decoded probe table R1 (the 6.4 solve, with it)</span></div>
+<h3>Cycle</h3>
+<div class="plots" id="plots-cycle"></div>
+<h3>i_loc across the roll (F6–F9) and T across the roll (F12)</h3>
+<div class="plots" id="plots-lines"></div>
+
+<h2>The fast solver against the first full-cell run's solver</h2>
+<div id="cmp"></div>
+<div class="plots" id="plots-cmp"></div>
+
+<h2>The mesh</h2>
+<p class="small">The decoded reference mesh the run used (<code>mesh1.mphbin</code>, decoded by
+<code>scripts/decode_mesh_geometry.py</code>): mapped hexahedra in the rolls (swept through 7 node layers, graded toward the
+tabs), tetrahedra, prisms and pyramids in the can, air, insulators and connectors; the upper part (tabs, plates, poles,
+lid) meets the rolls at z = 193.5 mm through the identity pair ap1 with non-matching nodes (its slave nodes are
+interpolated from the foil-top faces, strong continuity).</p>
+<div class="controls">
+ <button id="pm-top">top cross-section with edges</button><button id="pm-zoom">zoom: through-thickness layers</button>
+ <button id="pm-ap1">ap1 joint and slave nodes</button><button id="pm-z">the 7 z node layers (front)</button><button id="pm-all">whole cell, wireframe</button>
+</div>
+<div class="scroll"><table id="meshstats"><tbody></tbody></table></div>
+<div class="note small" id="mnote"></div>
+</main>
+<div class="lightbox" id="lb"><img alt=""></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+"use strict";
+const D = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const fmt = (v, d = 3) => (v === null || v === undefined || !isFinite(v)) ? "–" : (Math.abs(v) >= 1e4 || (Math.abs(v) < 1e-3 && v !== 0) ? v.toExponential(d) : (+v).toFixed(d));
+function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+// ------------------------------------------------------------------ decoding (base64 of gzip; delta codes)
+function bytes(s) { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+async function gunzip(s) {
+  const st = new Blob([bytes(s)]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return new Uint8Array(await new Response(st).arrayBuffer());
+}
+async function f32(s) { const u = await gunzip(s); return new Float32Array(u.buffer); }
+async function idx(s) { const u = await gunzip(s), d = new Int32Array(u.buffer), o = new Uint32Array(d.length); let a = 0; for (let i = 0; i < d.length; i++) { a += d[i]; o[i] = a; } return o; }
+async function q8(e) {
+  if (!e) return null;
+  const d = await gunzip(e.d), o = new Float32Array(d.length), lo = e.r[0], sc = (e.r[1] - e.r[0]) / 254; let a = 0;
+  for (let i = 0; i < d.length; i++) { a = (a + d[i]) & 255; o[i] = a === 255 ? NaN : lo + a * sc; }
+  return o;
+}
+const cache = new Map();
+async function field(where, f, t, entry) { const k = where + "|" + f + "|" + t; if (!cache.has(k)) cache.set(k, await q8(entry)); return cache.get(k); }
+// ------------------------------------------------------------------ colour
+function turbo(x) {
+  x = Math.min(1, Math.max(0, x));
+  const r = 0.13572138 + x * (4.61539260 + x * (-42.66032258 + x * (132.13108234 + x * (-152.94239396 + x * 59.28637943))));
+  const g = 0.09140261 + x * (2.19418839 + x * (4.84296658 + x * (-14.18503333 + x * (4.27729857 + x * 2.82956604))));
+  const b = 0.10667330 + x * (12.64194608 + x * (-60.58204836 + x * (110.36276771 + x * (-89.90310912 + x * 27.34824973))));
+  return [Math.min(1, Math.max(0, r)), Math.min(1, Math.max(0, g)), Math.min(1, Math.max(0, b))];
+}
+const ROLEC = ["#56657a", "#d9d3c1", "#9a7a52", "#c87a40", "#bfc4cc", "#c87a40", "#aab0b8", "#b0662e", "#9aa1aa", "#a9c69b", "#7d8590", "#3f3f44", "#bcd4e6"];
+const rgb = h => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
+const ROLERGB = ROLEC.map(rgb);
+function drawBar(cv) { const c = cv.getContext("2d"); for (let i = 0; i < cv.width; i++) { const [r, g, b] = turbo(i / (cv.width - 1)); c.fillStyle = `rgb(${r * 255 | 0},${g * 255 | 0},${b * 255 | 0})`; c.fillRect(i, 0, 1, cv.height); } }
+// ------------------------------------------------------------------ header, targets, gallery
+const NAMES = { T: "T", phis: "φ_s drop", phil: "φ_l", cl: "c_l", soc: "local SOC", iloc: "i_loc", q: "ln Q_h", ilocpos: "|i_loc| (positive)", socneg: "SOC (negative)", socpos: "SOC (positive)" };
+// selections of a field as the slides show them: the base field on one electrode's nodes (by the node's domain)
+const DERIVED = { ilocpos: { base: "iloc", role: 2, abs: true, name: "|i_loc|, positive electrode", unit: "A/m²" },
+  socneg: { base: "soc", role: 0, name: "local SOC, negative electrode", unit: "–" }, socpos: { base: "soc", role: 2, name: "local SOC, positive electrode", unit: "–" } };
+const fdef = k => DERIVED[k] ? { key: k, name: DERIVED[k].name, unit: DERIVED[k].unit } : D.fields.find(x => x.key === k);
+function derive(k, vals, roleOf) {
+  const d = DERIVED[k]; if (!d || !vals) return vals;
+  const o = new Float32Array(vals.length); for (let i = 0; i < vals.length; i++) o[i] = roleOf(i) === d.role ? (d.abs ? Math.abs(vals[i]) : vals[i]) : NaN; return o;
+}
+function header() {
+  $("runname").textContent = D.run;
+  const s = D.stats, r = s.rms, st = D.side.settings;
+  const mix = st.mixing_heat === "approx" ? "the approximate heat of mixing on (<code>MIXING_HEAT=approx</code>, the reference's own setting; A27 decided ON on 14 October 2026)" : "without the heat of mixing (<code>MIXING_HEAT=none</code>)";
+  $("intro").innerHTML = `Full-cell run <code>${D.run}</code>, the Stage-5 production run: ${mix}, the ${st.particle_mass} particle mass (the reference's linear particle elements),
+the reference's own step sequence, segregated temperature, modified Newton. Our code is an independent implementation
+checked against the COMSOL reference outputs. Every COMSOL figure below is the reference's own slide image or its
+digitised curve; nothing here was fitted to them.`;
+  const tiles = [[(s.wall / 3600).toFixed(2) + " h", "integrator wall time (COMSOL 11.7 h)"], [s.stored, "stored states"],
+    [s.newton.toLocaleString("en-US"), "chord solves and Newton iterations"], [s.memGB.toFixed(1) + " GB", "peak memory"],
+    [(+r["1"]).toFixed(2) + " mV", "RMS vs R1, CC discharge"], [(+r["2"]).toFixed(2) + " mV", "RMS vs R1, rest 1"],
+    [(+r["3"]).toFixed(2) + " mV", "RMS vs R1, CC charge"], [(+r["5"]).toFixed(2) + " mV", "RMS vs R1, rest 2"]];
+  $("tiles").innerHTML = tiles.map(([v, k]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("");
+  const bdg = (ok, earlier) => ok === null || ok === undefined ? "" : earlier ? `<span class="badge cmpb">${ok ? "within" : "outside"}</span>` : `<span class="badge ${ok ? "pass" : "fail"}">${ok ? "pass" : "fail"}</span>`;
+  $("targets").tBodies[0].innerHTML = D.targets.map(t => { const e = t.solve.startsWith("earlier"); return `<tr><td class="mono">${t.id}</td><td>${t.what}</td><td>${t.ref}</td><td class="small">${t.solve}</td><td>${t.ours}</td><td>${bdg(t.pass, e)}</td><td class="small">${t.nomix ? t.nomix + " " + bdg(t.pass_nomix, e) : "–"}</td><td class="small">${t.tol}</td></tr>`; }).join("");
+  // R1 by segment
+  const segs = ["1", "2", "3", "5"], cell = v => v ? `${v[1] >= 0 ? "+" : "−"}${Math.abs(v[1]).toFixed(2)} / ${v[2].toFixed(2)} / ${v[3].toFixed(2)}` : "–";
+  $("r1seg").tBodies[0].innerHTML = D.side.r1seg.map((x, i) => `<tr><td>${i === 0 ? "<b>this run</b>" : x.series}</td>${segs.map(k => `<td class="mono">${cell(x.seg[k])}</td>`).join("")}</tr>`).join("");
+  const n = D.side.r1seg[0].seg;
+  $("r1note").innerHTML = `Mean / RMS / max |ΔE| in mV over the R1 points of each segment (${segs.map(k => n[k] ? n[k][0] : 0).join(", ")} points; t = 0 included, as the run's own log). The 1D prediction adds to the no-mixing run the change the heat of mixing makes in the 1D cell with the reference particle (<code>docs/stage5/offset_fix1d/</code>, <code>scripts/fix1d_mix_report.py</code>).`;
+  // the two COMSOL solves, in one line with the switch-time evidence
+  const sw = D.side.switches.filter(x => x.R1);
+  $("twosolves").innerHTML = `<b>Two COMSOL solves.</b> R1 and the switch times (T2–T8) come from the COMSOL 6.4 solve of 14 April 2026, which has the approximate heat of mixing; R2 (T11), the stored plot ranges (T9, T10, T12–T16) and the slides F1–F13 come from an earlier solve without it, so for this run they are comparisons, not gates (guide §29.5). Evidence in one line: the slides' current steps sit at ${sw.map(x => (+x.F1_current).toFixed(1)).join(", ")} s against R1's ${sw.map(x => (+x.R1).toFixed(1)).join(", ")} s, and plot group pg44 stores data only to ${D.side.switches.find(x => !x.R1).F1_current} s.`;
+}
+const G = { rolls: 0, cu: 1, al: 2, tabs: 3, plates: 4, can: 5, ins: 6, air: 7, core: 8 };
+const ROLLG = [G.rolls, G.cu, G.al, G.core];
+const UNI3 = [G.rolls, G.cu, G.al, G.tabs, G.plates, G.core];
+const TI = t => D.times.findIndex(x => Math.abs(x.t - t) < 1e-2);
+const SLIDES = [
+  ["slide12_image25.png", "F1 · slide 12: cell voltage and current", null],
+  ["slide13_image26.png", "F2 · slide 13: Al-foil potential (discharge)", { f: "phis", t: 6120, g: [G.al, G.tabs], cam: "iso" }],
+  ["slide13_image27.png", "F2 · slide 13: Al-foil potential (charge, 6120 s)", { f: "phis", t: 6120, g: [G.al, G.tabs], cam: "iso" }],
+  ["slide14_image28.png", "F3 · slide 14: Cu-foil potential (discharge)", { f: "phis", t: 3060, g: [G.cu, G.tabs], cam: "iso" }],
+  ["slide14_image29.png", "F3 · slide 14: Cu-foil potential (charge, 6120 s)", { f: "phis", t: 6120, g: [G.cu, G.tabs], cam: "iso" }],
+  ["slide15_image30.png", "F4 · slide 15: positive local current density, 60 s", { f: "ilocpos", t: 60, g: ROLLG, cam: "f4" }],
+  ["slide15_image31.png", "F4 · slide 15: positive local current density, 3060 s", { f: "ilocpos", t: 3060, g: ROLLG, cam: "f4" }],
+  ["slide16_image32.png", "F5 · slide 16: positions 1–6 of the line plots", { f: "none", t: 0, g: UNI3, cam: "top", f5: true }],
+  ["slide16_image33.png", "F5 · slide 16: positions (detail)", { f: "none", t: 0, g: UNI3, cam: "top", f5: true }],
+  ["slide17_image35.png", "F6 · slide 17: i_loc at position 1, 60 s", { plot: "F6" }],
+  ["slide17_image36.png", "F6 · slide 17: i_loc at position 1, 3060 s", { plot: "F6" }],
+  ["slide19_image39.png", "F7 · slide 19: i_loc at position 1, 60 s of charge", { plot: "F7" }],
+  ["slide19_image40.png", "F7 · slide 19: i_loc at position 1, 2540 s of charge", { plot: "F7" }],
+  ["slide20_image41.png", "F8 · slide 20: position 2, 2540 s of charge", { plot: "F8" }],
+  ["slide21_image42.png", "F8 · slide 21: position 3, 60 s", { plot: "F8" }],
+  ["slide22_image43.png", "F8 · slide 22: position 6 (sheet end)", { plot: "F8" }],
+  ["slide23_image44.png", "F9 · slide 23: across the curved part", { plot: "F9" }],
+  ["slide24_image45.png", "F10 · slide 24: SOC, negative electrode, 6120 s", { f: "socneg", t: 6120, g: ROLLG, cam: "f10" }],
+  ["slide24_image46.png", "F10 · slide 24: SOC, positive electrode, 6120 s", { f: "socpos", t: 6120, g: ROLLG, cam: "f10" }],
+  ["slide25_image47.png", "F11 · slide 25: T at 6120 s, top view (uni3)", { f: "T", t: 6120, g: UNI3, cam: "top" }],
+  ["slide25_image48.png", "F11 · slide 25: T at 6120 s, front cut", { f: "T", t: 6120, g: UNI3, cam: "front", clipY: 0.013812 }],
+  ["slide25_image49.png", "F11 · slide 25: T and current at the cut point", { plot: "F11" }],
+  ["slide26_image50.png", "F12 · slide 26: T across the roll, positions 1, 2", { plot: "F12" }],
+  ["slide26_image51.png", "F12 · slide 26: T across the roll, positions 3, 4", { plot: "F12" }],
+  ["slide27_image52.png", "F13 · slide 27: external temperature, 6120 s", { f: "T", t: 6120, g: [G.can, G.plates, G.ins, G.tabs], cam: "iso", opaqueCan: true }],
+];
+function gallery() {
+  $("gallery").innerHTML = SLIDES.filter(s => D.images[s[0]]).map((s, i) => {
+    const p = s[2];
+    const btn = !p ? `<button data-plot="F1">go to the plot</button>` : p.plot ? `<button data-plot="${p.plot}">go to the plot</button>` : `<button data-preset="${i}">set the viewer</button>`;
+    return `<div class="card"><img loading="lazy" src="${D.images[s[0]]}" alt="${s[1]}"><div class="cap">${s[1]}</div>${btn}</div>`;
+  }).join("");
+  const list = SLIDES.filter(s => D.images[s[0]]);
+  $("gallery").addEventListener("click", e => {
+    const b = e.target.closest("button"), im = e.target.closest("img");
+    if (im) { const lb = $("lb"); lb.querySelector("img").src = im.src; lb.style.display = "flex"; return; }
+    if (!b) return;
+    if (b.dataset.plot) { const el = document.querySelector(`[data-fig="${b.dataset.plot}"]`); el && el.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    applyPreset(list[+b.dataset.preset][2]);
+    $("view").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  $("lb").onclick = () => { $("lb").style.display = "none"; };
+}
+// ------------------------------------------------------------------ the 3D viewer
+const V = { field: "T", t: 5, edges: false, groups: new Set(UNI3.concat([G.ins])), clip: [1, 1, 1], ready: false };
+let renderer, scene, camera, controls, C0, SC = 1000, BB;
+const shell = { meshes: [], edges: [], vgroup: null, vrole: null, col: null, n: 0 };
+const lay = { n: 0, quads: null, role: null, xy: null, objs: new Map(), gquads: [], vgroup: null };
+let slavePts, f5Lines, clipPlanes;
+async function initViewer() {
+  const v = D.viewer;
+  BB = v.bbox; C0 = [(BB[0] + BB[3]) / 2, (BB[1] + BB[4]) / 2, (BB[2] + BB[5]) / 2];
+  const el = $("view");
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.setSize(el.clientWidth, el.clientHeight); renderer.localClippingEnabled = true;
+  el.appendChild(renderer.domElement);
+  scene = new THREE.Scene(); scene.background = new THREE.Color(css("--vbg") || "#e9e7e0");
+  camera = new THREE.PerspectiveCamera(35, el.clientWidth / el.clientHeight, 0.05, 5000);
+  controls = new THREE.OrbitControls(camera, renderer.domElement); controls.enableDamping = true;
+  scene.add(new THREE.AmbientLight(0xffffff, 0.62)); const dl = new THREE.DirectionalLight(0xffffff, 0.5); dl.position.set(-1, -2, 3); scene.add(dl);
+  const dl2 = new THREE.DirectionalLight(0xffffff, 0.25); dl2.position.set(2, 1, -1); scene.add(dl2);
+  clipPlanes = [new THREE.Plane(new THREE.Vector3(-1, 0, 0), 1e5), new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e5), new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e5)];
+  // shells: the roll envelope's sides and the other groups' outer faces
+  const P = await f32(v.pos), quads = await idx(v.quads), tris = await idx(v.tris), qg = await gunzip(v.qg), tg = await gunzip(v.tg);
+  shell.vrole = await gunzip(v.vrole); shell.n = v.n;
+  const pos = new Float32Array(3 * v.n);
+  for (let i = 0; i < v.n; i++) for (let k = 0; k < 3; k++) pos[3 * i + k] = (P[3 * i + k] - C0[k]) * SC;
+  shell.vgroup = new Uint8Array(v.n); for (let i = 0; i < v.n; i++) shell.vgroup[i] = D.roleGroup[Math.min(12, shell.vrole[i])];
+  const pa = new THREE.BufferAttribute(pos, 3); shell.col = new THREE.BufferAttribute(new Float32Array(3 * v.n), 3);
+  shell.quads = quads; shell.tris = tris; shell.qg = qg; shell.tg = tg;
+  for (let g = 0; g < D.groups.length; g++) {
+    const ix = [];
+    for (let q = 0; q < qg.length; q++) if (qg[q] === g) { const a = quads[4 * q], b = quads[4 * q + 1], c = quads[4 * q + 2], d = quads[4 * q + 3]; ix.push(a, b, c, a, c, d); }
+    for (let q = 0; q < tg.length; q++) if (tg[q] === g) ix.push(tris[3 * q], tris[3 * q + 1], tris[3 * q + 2]);
+    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", pa); geo.setAttribute("color", shell.col);
+    geo.setIndex(new THREE.BufferAttribute(new Uint32Array(ix), 1));
+    const tr = g === G.air || g === G.can;
+    const mat = new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, flatShading: true, shininess: 6, clippingPlanes: clipPlanes,
+      transparent: tr, opacity: g === G.air ? 0.18 : g === G.can ? 0.35 : 1, depthWrite: !tr });
+    const m = new THREE.Mesh(geo, mat); m.userData = { kind: "shell", g }; m.renderOrder = tr ? 2 : 1;
+    scene.add(m); shell.meshes[g] = m;
+  }
+  // the roll cross-sections (one layer mesh, 7 node layers)
+  const L = D.layer; lay.n = L.n; lay.xy = await f32(L.xy); lay.quads = await idx(L.quads); lay.role = await gunzip(L.role);
+  lay.vgroup = new Uint8Array(L.n);
+  for (let q = 0; q < lay.role.length; q++) { const g = D.roleGroup[lay.role[q]]; for (let k = 0; k < 4; k++) lay.vgroup[lay.quads[4 * q + k]] = g; }
+  for (const g of ROLLG) { const qs = []; for (let q = 0; q < lay.role.length; q++) if (D.roleGroup[lay.role[q]] === g) qs.push(q); lay.gquads[g] = Uint32Array.from(qs); }
+  // ap1 slave nodes and the F5 lines
+  const S = await f32(D.slaves), sp = new Float32Array(S.length);
+  for (let i = 0; i < S.length; i++) sp[i] = (S[i] - C0[i % 3]) * SC;
+  const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.BufferAttribute(sp, 3));
+  slavePts = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xff2a2a, size: 4, sizeAttenuation: false, depthTest: false }));
+  slavePts.visible = false; slavePts.renderOrder = 5; scene.add(slavePts);
+  const fp = []; for (const l of D.f5) for (const p of [l.p0, l.p1]) for (let k = 0; k < 3; k++) fp.push((p[k] - C0[k]) * SC + (k === 2 ? 0.05 : 0));
+  const fg = new THREE.BufferGeometry(); fg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(fp), 3));
+  f5Lines = new THREE.LineSegments(fg, new THREE.LineBasicMaterial({ color: 0xff2a2a, depthTest: false })); f5Lines.visible = false; f5Lines.renderOrder = 5; scene.add(f5Lines);
+  setClip(); setCam("iso"); V.ready = true;
+  await refresh();
+  const ro = new ResizeObserver(() => { const w = el.clientWidth, h = el.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); });
+  ro.observe(el);
+  (function loop() { requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
+  hoverSetup();
+}
+let LROLE = null;
+function layerRoles() { if (!LROLE) { LROLE = new Uint8Array(lay.n); for (let q = 0; q < lay.role.length; q++) for (let k = 0; k < 4; k++) LROLE[lay.quads[4 * q + k]] = lay.role[q]; } return LROLE; }
+function layerObj(k) {
+  if (lay.objs.has(k)) return lay.objs.get(k);
+  const z = D.layer.layers[k].z, pos = new Float32Array(3 * lay.n);
+  for (let i = 0; i < lay.n; i++) { pos[3 * i] = (lay.xy[2 * i] - C0[0]) * SC; pos[3 * i + 1] = (lay.xy[2 * i + 1] - C0[1]) * SC; pos[3 * i + 2] = (z - C0[2]) * SC; }
+  const pa = new THREE.BufferAttribute(pos, 3), col = new THREE.BufferAttribute(new Float32Array(3 * lay.n), 3), meshes = [];
+  for (const g of ROLLG) {
+    const qs = lay.gquads[g], ix = new Uint32Array(6 * qs.length);
+    for (let j = 0; j < qs.length; j++) { const q = qs[j], a = lay.quads[4 * q], b = lay.quads[4 * q + 1], c = lay.quads[4 * q + 2], d = lay.quads[4 * q + 3]; ix.set([a, b, c, a, c, d], 6 * j); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", pa); geo.setAttribute("color", col); geo.setIndex(new THREE.BufferAttribute(ix, 1));
+    const m = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, flatShading: true, shininess: 6, clippingPlanes: clipPlanes.slice(0, 2) }));
+    m.userData = { kind: "layer", k, g }; scene.add(m); meshes[g] = m;
+  }
+  const o = { k, z, pos: pa, col, meshes, edges: null };
+  lay.objs.set(k, o); return o;
+}
+function shownLayers() {
+  const zc = V.clip[2] >= 1 ? Infinity : BB[2] + V.clip[2] * (BB[5] - BB[2]);
+  const zs = D.layer.layers.map(l => l.z), top = zs.length - 1;
+  const ks = new Set([0]);
+  if (zc >= zs[top] - 1e-9) ks.add(top); else { let k = 0; for (let j = 0; j < zs.length; j++) if (zs[j] <= zc) k = j; ks.add(k); }
+  return ks;
+}
+async function refresh() {
+  if (!V.ready) return;
+  const f = V.field, t = V.t, ks = shownLayers();
+  for (const [k, o] of lay.objs) for (const g of ROLLG) o.meshes[g].visible = false;
+  // values
+  const fb = DERIVED[f] ? DERIVED[f].base : f;
+  const lrole0 = layerRoles();
+  const sv = f === "none" ? null : derive(f, await field("v", fb, t, D.viewer.fields[fb][t]), i => Math.min(12, shell.vrole[i]));
+  const lv = new Map();
+  for (const k of ks) { layerObj(k); lv.set(k, f === "none" ? null : derive(f, await field("l" + k, fb, t, D.layer.layers[k].fields[fb][t]), i => lrole0[i])); }
+  // range over the visible vertices
+  let lo = Infinity, hi = -Infinity;
+  if (sv) for (let i = 0; i < shell.n; i++) { if (!V.groups.has(shell.vgroup[i])) continue; const x = sv[i]; if (x === x) { if (x < lo) lo = x; if (x > hi) hi = x; } }
+  for (const [k, a] of lv) if (a) for (let i = 0; i < lay.n; i++) { if (!V.groups.has(lay.vgroup[i])) continue; const x = a[i]; if (x === x) { if (x < lo) lo = x; if (x > hi) hi = x; } }
+  if (!(hi > lo)) { hi = lo + 1; }
+  V.range = [lo, hi]; V.sv = sv; V.lv = lv;
+  const paint = (arr, vals, roleOf, n) => {
+    for (let i = 0; i < n; i++) {
+      const x = vals ? vals[i] : NaN; let c;
+      if (x === x) c = turbo((x - lo) / (hi - lo)); else { const r = ROLERGB[roleOf(i)] || ROLERGB[1]; c = vals ? [0.55 + 0.25 * r[0], 0.55 + 0.25 * r[1], 0.55 + 0.25 * r[2]] : r; }
+      arr[3 * i] = c[0]; arr[3 * i + 1] = c[1]; arr[3 * i + 2] = c[2];
+    }
+  };
+  paint(shell.col.array, sv, i => Math.min(12, shell.vrole[i]), shell.n); shell.col.needsUpdate = true;
+  for (const k of ks) { const o = lay.objs.get(k); paint(o.col.array, lv.get(k), i => lrole0[i], lay.n); o.col.needsUpdate = true; for (const g of ROLLG) o.meshes[g].visible = V.groups.has(g); }
+  for (let g = 0; g < shell.meshes.length; g++) shell.meshes[g].visible = V.groups.has(g);
+  updateEdges(ks);
+  // colour bar and notes
+  const fd = fdef(f);
+  $("cbname").textContent = f === "none" ? "domains" : `${fd.name} (${fd.unit})`;
+  $("cbmin").textContent = f === "none" ? "" : fmt(lo, 4); $("cbmax").textContent = f === "none" ? "" : fmt(hi, 4);
+  $("cb").style.visibility = f === "none" ? "hidden" : "visible";
+  const tm = D.times[t];
+  $("vnote").innerHTML = `<b>${tm.label}</b> · state: ${tm.source} · E = ${tm.E.toFixed(6)} V, I = ${tm.I.toFixed(3)} A · cross-sections shown at z = ${[...ks].map(k => (1e3 * D.layer.layers[k].z).toFixed(1)).join(", ")} mm`;
+  drawUnroll();
+}
+function edgeSet(quads, tris, qsel, tsel) {
+  const seen = new Set(), out = [];
+  const add = (a, b) => { const k = a < b ? a * 67108864 + b : b * 67108864 + a; if (!seen.has(k)) { seen.add(k); out.push(a, b); } };
+  for (const q of qsel) { const a = quads[4 * q], b = quads[4 * q + 1], c = quads[4 * q + 2], d = quads[4 * q + 3]; add(a, b); add(b, c); add(c, d); add(d, a); }
+  if (tris) for (const q of tsel) { const a = tris[3 * q], b = tris[3 * q + 1], c = tris[3 * q + 2]; add(a, b); add(b, c); add(c, a); }
+  return new Uint32Array(out);
+}
+function lineObj(pa, ix, planes) {
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", pa); geo.setIndex(new THREE.BufferAttribute(ix, 1));
+  const m = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: new THREE.Color(css("--edge") || "#111"), transparent: true, opacity: 0.45, clippingPlanes: planes }));
+  m.renderOrder = 3; scene.add(m); return m;
+}
+function updateEdges(ks) {
+  if (V.edges && !shell.edges.length) {
+    for (let g = 0; g < D.groups.length; g++) {
+      const qs = [], ts = []; for (let q = 0; q < shell.qg.length; q++) if (shell.qg[q] === g) qs.push(q); for (let q = 0; q < shell.tg.length; q++) if (shell.tg[q] === g) ts.push(q);
+      shell.edges[g] = lineObj(shell.meshes[g].geometry.getAttribute("position"), edgeSet(shell.quads, shell.tris, qs, ts), clipPlanes);
+    }
+  }
+  for (let g = 0; g < shell.edges.length; g++) if (shell.edges[g]) shell.edges[g].visible = V.edges && V.groups.has(g);
+  for (const [k, o] of lay.objs) {
+    const on = V.edges && ks.has(k);
+    if (on && !o.edges) { o.edges = []; for (const g of ROLLG) o.edges[g] = lineObj(o.pos, edgeSet(lay.quads, null, lay.gquads[g], []), clipPlanes.slice(0, 2)); }
+    if (o.edges) for (const g of ROLLG) o.edges[g].visible = on && V.groups.has(g);
+  }
+}
+function setClip() {
+  for (let k = 0; k < 3; k++) {
+    const v = V.clip[k], c = BB[k] + v * (BB[k + 3] - BB[k]);
+    clipPlanes[k].constant = v >= 1 ? 1e5 : (c - C0[k]) * SC;
+    $(["cxv", "cyv", "czv"][k]).textContent = v >= 1 ? "off" : (1e3 * c).toFixed(2) + " mm";
+  }
+}
+function setCam(kind, opt = {}) {
+  const r = 1.0;
+  const T = (x, y, z) => new THREE.Vector3((x - C0[0]) * SC, (y - C0[1]) * SC, (z - C0[2]) * SC);
+  camera.up.set(0, 0, 1);
+  if (kind === "iso") { camera.position.set(-170, -330, 210); controls.target.set(0, 0, 0); }
+  else if (kind === "top") { camera.up.set(0, 1, 0); camera.position.set(0, 0, 420); controls.target.set(0, 0, 0); }
+  else if (kind === "front") { camera.position.set(0, -430, 0); controls.target.set(0, 0, 0); }
+  else if (kind === "side") { camera.position.set(-430, 0, 0); controls.target.set(0, 0, 0); }
+  else if (kind === "f4" || kind === "f10") { camera.up.set(0, 1, 0); const t = T(0.024, 0.01325, 0.1935); controls.target.copy(t); camera.position.set(t.x, t.y, t.z + 42); }
+  else if (kind === "zoom") { camera.up.set(0, 1, 0); const t = T(0.0215, 0.0109, 0.1935); controls.target.copy(t); camera.position.set(t.x, t.y, t.z + 2.6); }
+  else if (kind === "ap1") { const t = T(0.0295, 0.0105, 0.1935); controls.target.copy(t); camera.position.set(t.x - 14, t.y - 26, t.z + 16); }
+  else if (kind === "zlayers") { camera.position.set(-60, -260, 0); controls.target.set(-60, 0, 0); }
+  camera.updateProjectionMatrix(); controls.update();
+}
+async function applyPreset(p) {
+  V.field = p.f; V.t = TI(p.t); V.groups = new Set(p.g);
+  V.clip = [1, p.clipY ? (p.clipY - BB[1]) / (BB[4] - BB[1]) : 1, 1];
+  if (p.opaqueCan) { shell.meshes[G.can].material.opacity = 1; shell.meshes[G.can].material.transparent = false; shell.meshes[G.can].material.depthWrite = true; }
+  else { shell.meshes[G.can].material.opacity = 0.35; shell.meshes[G.can].material.transparent = true; shell.meshes[G.can].material.depthWrite = false; }
+  if (p.edges !== undefined) V.edges = p.edges;
+  f5Lines.visible = !!p.f5; slavePts.visible = !!p.slaves;
+  syncUI(); setClip(); setCam(p.cam); await refresh();
+}
+function syncUI() {
+  $("fsel").value = V.field; $("tsel").value = V.t; $("edges").checked = V.edges; $("slaves").checked = slavePts ? slavePts.visible : false; $("f5").checked = f5Lines ? f5Lines.visible : false;
+  ["cx", "cy", "cz"].forEach((id, k) => $(id).value = Math.round(1000 * V.clip[k]));
+  document.querySelectorAll("#groups input").forEach(i => i.checked = V.groups.has(+i.value));
+}
+function hoverSetup() {
+  const rc = new THREE.Raycaster(), mouse = new THREE.Vector2(); let pending = null;
+  const lrole = new Uint8Array(lay.n); for (let q = 0; q < lay.role.length; q++) for (let k = 0; k < 4; k++) lrole[lay.quads[4 * q + k]] = lay.role[q];
+  renderer.domElement.addEventListener("pointermove", e => { pending = e; });
+  setInterval(() => {
+    if (!pending) return; const e = pending; pending = null;
+    const r = renderer.domElement.getBoundingClientRect();
+    mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    rc.setFromCamera(mouse, camera);
+    const objs = scene.children.filter(o => o.isMesh && o.visible);
+    const hit = rc.intersectObjects(objs, false).find(h => clipPlanes.every((pl, k) => (h.object.userData.kind === "layer" && k === 2) || pl.distanceToPoint(h.point) >= 0));
+    if (!hit) { $("hover").textContent = "hover the cell for a node value"; return; }
+    const ud = hit.object.userData, pa = hit.object.geometry.getAttribute("position");
+    let best = -1, bd = Infinity;
+    for (const vi of [hit.face.a, hit.face.b, hit.face.c]) { const d = (pa.getX(vi) - hit.point.x) ** 2 + (pa.getY(vi) - hit.point.y) ** 2 + (pa.getZ(vi) - hit.point.z) ** 2; if (d < bd) { bd = d; best = vi; } }
+    const role = ud.kind === "shell" ? Math.min(12, shell.vrole[best]) : lrole[best];
+    const vals = ud.kind === "shell" ? V.sv : V.lv.get(ud.k);
+    const x = pa.getX(best) / SC + C0[0], y = pa.getY(best) / SC + C0[1], z = pa.getZ(best) / SC + C0[2];
+    const fd = fdef(V.field);
+    const val = V.field === "none" ? "" : ` · ${NAMES[V.field]} = ${vals && vals[best] === vals[best] ? fmt(vals[best], 5) : "–"} ${fd.unit}`;
+    $("hover").textContent = `(${(1e3 * x).toFixed(3)}, ${(1e3 * y).toFixed(3)}, ${(1e3 * z).toFixed(3)}) mm · ${D.roles[role]}${val}`;
+  }, 60);
+}
+function controlsSetup() {
+  $("fsel").innerHTML = `<option value="none">none (mesh, by domain)</option>` + D.fields.map(f => `<option value="${f.key}">${f.name} (${f.unit})</option>`).join("") +
+    Object.entries(DERIVED).map(([k, d]) => `<option value="${k}">${d.name} (${d.unit})</option>`).join("");
+  $("tsel").innerHTML = D.times.map((t, i) => `<option value="${i}">${t.t.toFixed(t.t % 1 ? 3 : 0)} s · ${t.label.replace(/^[\d.]+ s: /, "")}</option>`).join("");
+  $("groups").innerHTML = D.groups.map((g, i) => `<label><input type="checkbox" value="${i}">${g}</label>`).join("");
+  syncUI();
+  $("fsel").onchange = e => { V.field = e.target.value; refresh(); };
+  $("tsel").onchange = e => { V.t = +e.target.value; refresh(); };
+  $("edges").onchange = e => { V.edges = e.target.checked; refresh(); };
+  $("slaves").onchange = e => { slavePts.visible = e.target.checked; };
+  $("f5").onchange = e => { f5Lines.visible = e.target.checked; };
+  $("groups").onchange = e => { const v = +e.target.value; e.target.checked ? V.groups.add(v) : V.groups.delete(v); refresh(); };
+  ["cx", "cy", "cz"].forEach((id, k) => $(id).oninput = e => { V.clip[k] = +e.target.value / 1000; setClip(); if (k === 2) refresh(); });
+  document.querySelectorAll("[data-cam]").forEach(b => b.onclick = () => setCam(b.dataset.cam));
+  $("pm-top").onclick = () => applyPreset({ f: "none", t: 0, g: ROLLG, cam: "top", edges: true });
+  $("pm-zoom").onclick = () => applyPreset({ f: "none", t: 0, g: ROLLG, cam: "zoom", edges: true });
+  $("pm-ap1").onclick = () => applyPreset({ f: "none", t: 0, g: [G.tabs, G.cu, G.al, G.rolls, G.core], cam: "ap1", edges: true, slaves: true });
+  $("pm-z").onclick = () => applyPreset({ f: "none", t: 0, g: ROLLG, cam: "zlayers", edges: true });
+  $("pm-all").onclick = () => applyPreset({ f: "none", t: 0, g: [G.rolls, G.cu, G.al, G.tabs, G.plates, G.ins, G.core, G.can], cam: "iso", edges: true });
+  drawBar($("cb")); drawBar($("ucb"));
+}
+// ------------------------------------------------------------------ unrolled sheet
+const U = { layer: 0, roll: 1, win: 0, off: 0, data: new Map() };
+function unrollSetup() {
+  $("ulayer").innerHTML = D.unroll.rolls[0].layers.map((l, i) => `<option value="${i}">${l.name}</option>`).join("");
+  $("ulayer").onchange = e => { U.layer = +e.target.value; drawUnroll(); };
+  $("uroll").onchange = e => { U.roll = +e.target.value; drawUnroll(); };
+  $("uwin").onchange = e => { U.win = +e.target.value; drawUnroll(); };
+  $("uoff").oninput = e => { U.off = +e.target.value / 1000; drawUnroll(); };
+  const cv = $("unroll");
+  cv.addEventListener("pointermove", e => unrollHover(e));
+  let lastW = 0; new ResizeObserver(() => { if (cv.clientWidth !== lastW) { lastW = cv.clientWidth; requestAnimationFrame(() => drawUnroll()); } }).observe(cv);
+  const sc = D.side.sheet_checks || {}, mir = sc.mirror || {};
+  $("unote").innerHTML = `Node columns along the sheet interpolated linearly onto 1 mm bins (no bridging of gaps over 20 mm); s = 0 is the outer sheet end; tabs: orange bars (the pair's masters under the tabs); mesh lines appear at 150 mm windows and narrower. Placement: ${sc.electrode_nodes ? `${sc.electrode_nodes_in_own_coating.toLocaleString("en-US")} of ${sc.electrode_nodes.toLocaleString("en-US")} electrode nodes located in a coating of their own electrode; ` : ""}${D.unroll.unlocated.toLocaleString("en-US")} roll nodes with a material not placed${sc.sheet_length_mm ? `; sheet length ${sc.sheet_length_mm.toFixed(1)} mm` : ""}${mir.roll2_nodes ? `; roll 2: ${mir.same_positions.toLocaleString("en-US")} of ${mir.roll2_nodes.toLocaleString("en-US")} nodes at the same s as their mirror nodes in roll 1` : ""}.`;
+}
+let UD = null;
+async function drawUnroll() {
+  const cv = $("unroll"); if (!cv || !D) return;
+  const W = cv.clientWidth || 800, rolls = U.roll ? [U.roll] : [1, 2], bandH = 170, padL = 46, padT = 18, H = rolls.length * (bandH + padT + 26) + 8;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + "px"; }
+  const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const f = DERIVED[V.field] ? DERIVED[V.field].base : V.field, t = V.t, zl = D.unroll.z, ds = D.unroll.ds;
+  const lays = rolls.map(r => D.unroll.rolls[r - 1].layers[U.layer]);
+  const smax = Math.max(...lays.map(l => l.smax)), smin = 0;
+  const win = U.win ? U.win / 1000 : smax - smin, s0 = smin + U.off * Math.max(0, smax - smin - win), s1 = s0 + win;
+  const vals = [];
+  for (let j = 0; j < lays.length; j++) { const l = lays[j], e = (f !== "none" && l.fields[f]) ? l.fields[f][t] : null; vals.push(e ? await field("u" + rolls[j] + l.name, f, t, e) : null); }
+  let lo = Infinity, hi = -Infinity;
+  vals.forEach((a, j) => { if (!a) return; const l = lays[j], b0 = Math.max(0, Math.floor((s0 - l.s0) / ds)), b1 = Math.min(l.nb - 1, Math.ceil((s1 - l.s0) / ds));
+    for (let b = b0; b <= b1; b++) for (let k = 0; k < zl.length; k++) { const x = a[b * zl.length + k]; if (x === x) { lo = Math.min(lo, x); hi = Math.max(hi, x); } } });
+  if (!(hi > lo)) hi = lo + 1;
+  const zb = [zl[0]]; for (let k = 0; k < zl.length - 1; k++) zb.push((zl[k] + zl[k + 1]) / 2); zb.push(zl[zl.length - 1]);
+  const ink = css("--ink"), muted = css("--muted");
+  c.font = "11px 'IBM Plex Mono', monospace";
+  UD = { rolls, lays, vals, s0, s1, W, padL, padT, bandH, zl, zb, ds };
+  rolls.forEach((r, j) => {
+    const y0 = j * (bandH + padT + 26) + padT, l = lays[j], a = vals[j];
+    const X = s => padL + (s - s0) / (s1 - s0) * (W - padL - 8), Y = z => y0 + bandH - (z - zl[0]) / (zl[zl.length - 1] - zl[0]) * bandH;
+    c.fillStyle = muted; c.fillText(`roll ${r} · ${l.name}`, padL, y0 - 5);
+    if (a) {
+      const b0 = Math.max(0, Math.floor((s0 - l.s0) / ds)), b1 = Math.min(l.nb - 1, Math.ceil((s1 - l.s0) / ds));
+      for (let b = b0; b <= b1; b++) { const sa = l.s0 + b * ds, xa = X(sa), xb = X(sa + ds) + 0.6;
+        for (let k = 0; k < zl.length; k++) { const x = a[b * zl.length + k]; if (x !== x) continue; const [R, Gg, B] = turbo((x - lo) / (hi - lo)); c.fillStyle = `rgb(${R * 255 | 0},${Gg * 255 | 0},${B * 255 | 0})`; c.fillRect(xa, Y(zb[k + 1]), Math.max(0.6, xb - xa), Y(zb[k]) - Y(zb[k + 1]) + 0.6); } }
+    } else { c.fillStyle = muted; c.fillText(f === "none" ? "choose a field" : "this field is not defined on this layer", padL + 8, y0 + bandH / 2); }
+    // mesh lines when zoomed in
+    if (win <= 0.151) {
+      c.strokeStyle = "rgba(0,0,0,.35)"; c.lineWidth = 0.6;
+      for (const z of zl) { c.beginPath(); c.moveTo(X(s0), Y(z)); c.lineTo(X(s1), Y(z)); c.stroke(); }
+      const es = edgesOf(l, r); for (const s of es) if (s >= s0 && s <= s1) { c.beginPath(); c.moveTo(X(s), Y(zl[0])); c.lineTo(X(s), Y(zl[zl.length - 1])); c.stroke(); }
+    }
+    // tabs and the sheet ends
+    c.fillStyle = "#e05a00";
+    for (const tb of D.unroll.tabs) if (tb.roll === r && tb.s1 >= s0 && tb.s0 <= s1) c.fillRect(X(Math.max(s0, tb.s0)), y0 - 3, Math.max(2, X(Math.min(s1, tb.s1)) - X(Math.max(s0, tb.s0))), 4);
+    c.strokeStyle = ink; c.lineWidth = 1.2;
+    for (const [s, lab] of [[l.smin, "outer end"], [l.smax, "inner end"]]) if (s >= s0 && s <= s1) { c.beginPath(); c.moveTo(X(s), y0); c.lineTo(X(s), y0 + bandH); c.stroke(); c.fillStyle = ink; c.fillText(lab, Math.min(W - 70, X(s) + 3), y0 + 12); }
+    c.fillStyle = muted; c.textAlign = "right";
+    for (const z of [zl[0], zl[zl.length - 1]]) c.fillText((1e3 * z).toFixed(1), padL - 4, Y(z) + 4);
+    c.textAlign = "left";
+    const ticks = 6; for (let i = 0; i <= ticks; i++) { const s = s0 + (s1 - s0) * i / ticks; c.fillText((1e3 * s).toFixed(s1 - s0 < 0.1 ? 1 : 0), Math.min(W - 40, X(s) - 10), y0 + bandH + 13); }
+  });
+  c.fillStyle = muted; c.fillText("z (mm)", 2, 12); c.fillText("s (mm) from the outer sheet end", padL + 60, H - 3);
+  const fd = fdef(f);
+  $("ucbname").textContent = f === "none" ? "" : `${fd.name} (${fd.unit})`; $("ucbmin").textContent = f === "none" ? "" : fmt(lo, 4); $("ucbmax").textContent = f === "none" ? "" : fmt(hi, 4);
+  UD.lo = lo; UD.hi = hi;
+}
+const EDGES = new Map();
+function edgesOf(l, r) {
+  const k = r + l.name; if (EDGES.has(k)) return EDGES.get(k);
+  EDGES.set(k, []);
+  f32(l.edges).then(d => { const o = new Float64Array(d.length); let a = 0; for (let i = 0; i < d.length; i++) { a += d[i]; o[i] = a; } EDGES.set(k, o); drawUnroll(); });
+  return [];
+}
+function unrollHover(e) {
+  if (!UD) return; const r = e.target.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const j = Math.floor((y - 0) / (UD.bandH + UD.padT + 26)); if (j < 0 || j >= UD.rolls.length) return;
+  const y0 = j * (UD.bandH + UD.padT + 26) + UD.padT, s = UD.s0 + (x - UD.padL) / (UD.W - UD.padL - 8) * (UD.s1 - UD.s0);
+  const z = UD.zl[0] + (y0 + UD.bandH - y) / UD.bandH * (UD.zl[UD.zl.length - 1] - UD.zl[0]);
+  let k = 0; for (let q = 0; q < UD.zl.length; q++) if (Math.abs(UD.zl[q] - z) < Math.abs(UD.zl[k] - z)) k = q;
+  const l = UD.lays[j], a = UD.vals[j], b = Math.floor((s - l.s0) / UD.ds);
+  const v = a && b >= 0 && b < l.nb ? a[b * UD.zl.length + k] : NaN;
+  $("uhover").textContent = `roll ${UD.rolls[j]} · ${l.name} · s = ${(1e3 * s).toFixed(1)} mm · node layer z = ${(1e3 * UD.zl[k]).toFixed(1)} mm · ${V.field === "none" ? "" : NAMES[V.field] + " = " + fmt(v, 5)}`;
+}
+// ------------------------------------------------------------------ line plots (SVG)
+function plot(el, o) {
+  const W = 520, H = 300, m = { l: 58, r: o.y2 ? 56 : 14, t: 10, b: 40 };
+  const all = (o.series || []).concat(o.series2 || []);
+  const ext = (ss, k) => { let a = Infinity, b = -Infinity; for (const s of ss) for (const v of s[k]) if (v !== null && isFinite(v)) { a = Math.min(a, v); b = Math.max(b, v); } return [a, b]; };
+  let [x0, x1] = o.xr || ext(all, "x"), [y0, y1] = o.yr || ext(o.series, "y");
+  if (!(y1 > y0)) { y1 = y0 + 1; } const py = 0.04 * (y1 - y0); y0 -= py; y1 += py;
+  let r2 = o.series2 ? ext(o.series2, "y") : null; if (r2) { const p = 0.04 * (r2[1] - r2[0] || 1); r2 = [r2[0] - p, r2[1] + p]; }
+  const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), Y = (v, r) => r ? H - m.b - (v - r[0]) / (r[1] - r[0]) * (H - m.t - m.b) : H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
+  const nice = (a, b, n) => { const st = Math.pow(10, Math.floor(Math.log10((b - a) / n))), e = (b - a) / n / st, s = st * (e < 1.5 ? 1 : e < 3.5 ? 2 : e < 7.5 ? 5 : 10), out = []; for (let v = Math.ceil(a / s) * s; v <= b + 1e-12; v += s) out.push(+v.toPrecision(10)); return out; };
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Mono, monospace" font-size="10.5">`;
+  for (const v of nice(x0, x1, 5)) s += `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--grid)"/><text x="${X(v)}" y="${H - m.b + 14}" text-anchor="middle" fill="var(--muted)">${o.xs ? o.xs(v) : v}</text>`;
+  for (const v of nice(y0, y1, 5)) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${m.l - 5}" y="${Y(v) + 3.5}" text-anchor="end" fill="var(--muted)">${v}</text>`;
+  if (r2) for (const v of nice(r2[0], r2[1], 4)) s += `<text x="${W - m.r + 5}" y="${Y(v, r2) + 3.5}" fill="var(--muted)">${v}</text>`;
+  const path = (sr, r) => { let d = "", pen = false; for (let i = 0; i < sr.x.length; i++) { const a = sr.x[i], b = sr.y[i]; if (a === null || b === null || !isFinite(b)) { pen = false; continue; } d += (pen ? "L" : "M") + X(a).toFixed(1) + " " + Y(b, r).toFixed(1); pen = true; } return d; };
+  s += `<clipPath id="cp${el.id}"><rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}"/></clipPath><g clip-path="url(#cp${el.id})">`;
+  for (const sr of (o.series2 || [])) s += `<path d="${path(sr, r2)}" fill="none" stroke="${sr.c}" stroke-width="${sr.w || 1.3}" stroke-dasharray="${sr.dash || ""}" opacity="${sr.op || 1}"/>`;
+  for (const sr of o.series) s += sr.dots ? sr.x.map((a, i) => sr.y[i] === null ? "" : `<circle cx="${X(a)}" cy="${Y(sr.y[i])}" r="1.8" fill="${sr.c}"/>`).join("") : `<path d="${path(sr)}" fill="none" stroke="${sr.c}" stroke-width="${sr.w || 1.4}" stroke-dasharray="${sr.dash || ""}" opacity="${sr.op || 1}"/>`;
+  s += `</g><text x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle" fill="var(--ink)">${o.xl}</text><text transform="translate(13 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle" fill="var(--ink)">${o.yl}</text>`;
+  if (o.y2l) s += `<text transform="translate(${W - 6} ${(m.t + H - m.b) / 2}) rotate(90)" text-anchor="middle" fill="var(--ink)">${o.y2l}</text>`;
+  el.innerHTML = `<h4>${o.title}</h4>${s}</svg>${o.note ? `<div class="small muted">${o.note}</div>` : ""}`;
+}
+function plots() {
+  const C = D.cycle, ours = "var(--ours)", ref = "var(--ref)", ref2 = "var(--ref2)";
+  const mk = (id, fig) => { const d = document.createElement("div"); d.className = "plot"; d.id = id; if (fig) d.dataset.fig = fig; return d; };
+  const pc = $("plots-cycle");
+  let d = mk("p-f1e", "F1"); pc.appendChild(d);
+  plot(d, { title: "F1: cell voltage over the cycle", xl: "t (s)", yl: "E_cell (V)", series: [{ x: C.f1E[0], y: C.f1E[1], c: ref, w: 1 }, { x: C.r1t, y: C.r1E, c: ref2, dots: true }, { x: C.t, y: C.E, c: ours, w: 1.3 }] });
+  d = mk("p-f1d"); pc.appendChild(d);
+  plot(d, { title: "E_cell − R1 at the reference's stored times", xl: "t (s)", yl: "ΔE (mV)", series: [{ x: C.r1diff.map(p => p[0]), y: C.r1diff.map(p => p[1]), c: ours, dots: true }], note: "before and after each switch matched as the reference stores them (r1.csv of the run)" });
+  d = mk("p-f1i"); pc.appendChild(d);
+  plot(d, { title: "F1: cell current", xl: "t (s)", yl: "I_cell (A)", series: [{ x: C.f1I[0], y: C.f1I[1], c: ref, w: 1 }, { x: C.t, y: C.I, c: ours }] });
+  d = mk("p-f11", "F11"); pc.appendChild(d);
+  plot(d, { title: "F11: T at the cut point (87.5, 13.812, 164.85) mm", xl: "t (s)", yl: "T (°C)", series: [{ x: C.f11T[0], y: C.f11T[1], c: ref, w: 1 }, { x: C.t, y: C.Tcut, c: ours }], note: "ours: trilinear in the element containing the point, every stored state" });
+  const pl = $("plots-lines");
+  D.lines.forEach((l, i) => { const dd = mk("pl" + i, l.fig); pl.appendChild(dd);
+    plot(dd, { title: l.title, xl: l.xl, yl: l.yl, xs: v => (1e3 * v).toFixed(1), series: [{ x: l.ref[0], y: l.ref[1], c: ref, w: 1 }, { x: l.ours[0], y: l.ours[1], c: ours, w: 1.2 }], note: "x in mm" }); });
+}
+// ------------------------------------------------------------------ the remaining offset, T13, the fast solver against the first run's
+function tbl(head, rows) { return `<div class="scroll"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
+function offsetSection() {
+  const S = D.side, run = S.r1seg[0].seg, nm = S.r1seg[1].seg, dc = S.decomp, em = S.emulation, A = em.find(x => x.variant === "A_target"), e2 = em.find(x => x.variant === "seg2");
+  const f2 = v => v.toFixed(2);
+  const pred = dc.pred.map(x => [x.applied, x["CC discharge"], x["rest 1"], x["CC charge"], x["rest 2"]]);
+  $("offset").innerHTML = `
+<p>Without the heat of mixing the full cell sat ${f2(-nm["2"][1])} mV below R1 in rest 1 and ${f2(-nm["3"][1])} mV below in CC charge (mean). In the 1D sandbox (branch <code>fix1d</code>) that error (${dc.rms3d} RMS) is two 1D signatures to ${dc.mix.residual_rms_mV} mV RMS: ${dc.mix.c_2} × the heat-of-mixing signature (B) and ${dc.mix.c_1} × a −0.1 % current signature (A).</p>
+<h3>(B) the approximate heat of mixing: now on</h3>
+<p>R1 comes from the COMSOL 6.4 solve, which has <code>UseApproximateHeatOfMixing = 1</code> on both electrodes; the earlier solve behind the temperatures and the slides does not. Through the CC discharge, the slide F1 minus R1 (old minus new solve) follows minus (B), bin by bin. This run has the term (A27 ON): rest 1 ${f2(nm["2"][2])} → ${f2(run["2"][2])} mV RMS, CC charge ${f2(nm["3"][2])} → ${f2(run["3"][2])} mV, CC discharge ${f2(nm["1"][2])} → ${f2(run["1"][2])} mV, rest 2 ${f2(nm["5"][2])} → ${f2(run["5"][2])} mV (the table above), as the 1D signature predicted. What is left is mostly (A): it puts our voltage below R1 in every segment (most in rest 1); (B) adds to it in the CC discharge and rest 1 and offsets it in the CC charge. With both accounted for, the 1D signatures put all four segments at or below 0.45 mV RMS (last row). Predicted from the 1D signatures (mean / RMS, mV, on the run without the heat of mixing):</p>
+${tbl(["applied", "CC discharge", "rest 1", "CC charge", "rest 2"], pred)}
+<h3>(A) about 1 mV: accepted as a known residual (user, 14 October 2026)</h3>
+<ul>
+<li>Its shape is an inventory-like shift: the 1C current × (1 − 0.154 %), or the negative capacity +0.17 %, to ${dc.mix.residual_rms_mV} mV RMS together with (B).</li>
+<li>No model setting produces it: ${S.ablations} one-at-a-time 1D ablations (interpolants, tolerances, kinetic window, temperature paths), and every equilibrium, inventory and temperature setting of the model file read again and matching ours.</li>
+<li>It is in both COMSOL solves: F1 − our 3D (no mixing) against (A), CC discharge in 500 s bins: ${S.bins.map(b => b.F1_minus_our3D).join(", ")} mV against ${S.bins.map(b => b.A).join(", ")} mV.</li>
+<li>Not the reference's segregated stepping: a 1D emulation of its two-sweep steps (frozen particle Jacobians, damping 0.8) gives ${e2.mean_CC_discharge} / ${e2.mean_rest1} / ${e2.mean_CC_charge} / ${e2.mean_rest2} mV against the converged solution (CC discharge / rest 1 / CC charge / rest 2), the opposite sign to (A) (${A.mean_CC_discharge} / ${A.mean_rest1} / ${A.mean_CC_charge} / ${A.mean_rest2} mV); its best multiple on (A) is ${e2.coef_on_A}, and it would leave ${e2.mean_rest2} mV in rest 2, where R1 and our cell agree.</li>
+<li>Not the FE-against-FV discretisation (the 1D FE mirror of Stage 1).</li>
+</ul>
+<p class="small muted">Sources: <code>docs/stage5/offset_fix1d/</code> (decomposition.csv, two_solves.csv, segregated_emulation.csv, ablation.csv), guide §29.5 and §30, the build narrative.</p>`;
+}
+function t13Section() {
+  const T = D.side.t13, R = D.side.t13run || D.side.t13, tg = D.targets.find(t => t.id === "T13");
+  if (!T) { $("t13").innerHTML = "<p>(no T13 location study)</p>"; return; }
+  const nm = { neg_min: "negative minimum", neg_max: "negative maximum", pos_min: "positive minimum", pos_max: "positive maximum" };
+  const ck = X => Object.fromEntries(X.check.filter(c => c.quantity === "min" || c.quantity === "max").map(c => [c.electrode + "_" + c.quantity, c]));
+  const cT = ck(T), cR = ck(R);
+  const face = r => { const own = r.extreme.slice(0, 3), o = r.roles.split("|").filter(x => x !== own && ["neg", "sep", "pos", "Cu", "Al"].includes(x)); return o.length ? `${o.join("/")} face` : "inside the coating"; };
+  const where = r => `${r.piece}, unit ${r.unit}, layer ${r.layer} (${face(r)}); x_wp ${(+r.x_wp_mm).toFixed(2)} mm; ${(+r.d_outer_end_mm) < (+r.d_inner_end_mm) ? (+r.d_outer_end_mm).toFixed(2) + " mm from the outer end" : (+r.d_inner_end_mm).toFixed(2) + " mm from the inner end"}`;
+  const same = R.loc.every(r => { const o = T.loc.find(q => q.extreme === r.extreme); return o && o.node === r.node; });
+  const badge = v => `<span class="badge ${v === "pass" ? "pass" : "fail"}">${v === "pass" ? "pass" : "fail"}</span>`;
+  const rows = R.loc.map(r => { const c = cR[r.extreme], o = cT[r.extreme]; return [nm[r.extreme], (+c.reference).toFixed(5), (+o.ours_fields_f32).toFixed(5), (+c.ours_fields_f32).toFixed(5), c.diff, badge(c.verdict), where(r)]; });
+  const fails = Object.entries(cR).filter(([k, c]) => c.verdict !== "pass").map(([k, c]) => `${nm[k]} (${c.diff})`);
+  const pick = X => X.interior.filter(x => ["0.00", "0.50", "1.00", "2.00", "3.00", "10.00"].includes((+x.cut_mm).toFixed(2)));
+  const irows = pick(R).map(x => { const o = T.interior.find(q => q.cut_mm === x.cut_mm); return [`${(+x.cut_mm).toFixed(1)} mm`, (+x.neg_min).toFixed(4), (+x.neg_max).toFixed(4), (+x.pos_min).toFixed(4), (+x.pos_max).toFixed(4), o ? `${(+o.neg_min).toFixed(4)}–${(+o.neg_max).toFixed(4)}; ${(+o.pos_min).toFixed(4)}–${(+o.pos_max).toFixed(4)}` : "–"]; });
+  $("t13").innerHTML = `
+<p>This run: ${tg.ours} against ${tg.ref} (±0.005; the reference's ranges come from the earlier COMSOL solve, without the heat of mixing). ${fails.length ? `${fails.length === 1 ? "One extreme misses" : fails.length + " extremes miss"}: ${fails.join(", ")}.` : "All four pass."} <b>All four extremes sit at the sheet ends</b>, ${same ? "at the same nodes" : "near the nodes"} as in the location study (branch <code>t13</code>, <code>docs/stage5/t13_locations.md</code>, on the run without the heat of mixing, where the positive maximum missed too). The negative minimum sits 0.58 mm from the outer sheet end, where the unpaired outermost negative meets the end of unit 1, on the coating's Cu-foil face. Tables of this run: <code>docs/stage5/t13_production/</code> (<code>scripts/stage5_t13_locate.jl</code> on this page's extraction).</p>
+${tbl(["extreme", "reference", "without mixing (study run)", "this run", "diff", "", "where (roll 1; roll 2 its mirror)"], rows)}
+<p>The interior range (more than d from both sheet-end faces in the cross-section, the unpaired coatings excluded) is stable from d = 2–3 mm on and agrees with Stage 4's reduced model (no in-plane transport, no end features: 0.42367–0.57063 and 0.21071–0.34468) to 0.003:</p>
+${tbl(["d", "negative min", "negative max", "positive min", "positive max", "without mixing (neg; pos)"], irows)}
+<p><b>Verdict</b> (the location study). The miss is in the amplitude of a sub-millimetre end feature that the along-sheet mesh resolves with one node: the negative minimum is a dip 0.034–0.038 below its along-sheet neighbours, about 0.5 mm wide, in an electrolyte-depleted pocket (c_l 27 mol m⁻³ against about 1000 in the bulk); the positive maximum is a lens the along-sheet mesh resolves with three nodes. Slide 24 puts the reference's lowest negative and highest positive values at the same node columns with the same extent. The lithium inventory is not the cause (T4 within 3.3 s), nor N_r (below 10⁻⁴ in Stage 3's 2D runs). The most likely cause is the scheme (our vertex-centred CVFE against the reference's Galerkin FE on the same mesh), not physics; it has not been proved: that needs a run on the decoded 2D mesh refined at the outer end, which was not made (no new solve, decision of 14 October).</p>
+${D.side.t13img ? `<div class="card" style="max-width:900px"><img src="${D.side.t13img}" alt="T13 against slide 24"><div class="cap small">Slide 24 (the reference's SOC at 6120 s, earlier solve) beside our nodes in the same window, from the location study (<code>scripts/stage5_t13_slide.py</code>, <code>docs/stage5/t13_slide24.png</code>).</div></div>` : ""}`;
+  const im = $("t13").querySelector("img"); if (im) im.onclick = () => { const lb = $("lb"); lb.querySelector("img").src = im.src; lb.style.display = "flex"; };
+}
+function cmpSection() {
+  const c = D.side.cmp; if (!c) { $("cmp").innerHTML = "<p>(no comparison table)</p>"; return; }
+  const b = c.blocks;
+  $("cmp").innerHTML = `<p>The fast solver (modified Newton, held factorisations, Pardiso refinement off: <code>mn pir=0 theta=0.5 gamma=4</code>) against the solver of the first full-cell run (<code>s5_full_replay_Nr10_rtol0.001</code>, at the reference's resolution: the damped NLEQ-ERR Newton kernel) on the full cell, both on the same step sequence (lumped particle, default steps, to ${c.tmax.toFixed(0)} s, as far as the first run went): ${c.n} common stored states, max |ΔE| ${c.dE.toExponential(1)} V, max |ΔT_min|, |ΔT_max| ${c.dT.toExponential(1)} K, i_app identical. Largest weighted difference by block (as the Newton kernel weighs them): ln c ${b.dw_lnc.toExponential(1)}, φ_l ${b.dw_phil.toExponential(1)}, φ_s and E ${b.dw_phis_E.toExponential(1)}, θ ${b.dw_theta.toExponential(1)}, T ${b.dw_T.toExponential(1)}. Both solve the same equations to their tolerances; the speed-up changes nothing measurable.</p>
+<p class="small muted">Sources: <code>docs/stage5/compare_s5_full_replay_Nr10_rtol0.001__s5_full_replay_Nr10_rtol0.001_mn_pir0_theta0.5_gamma4_tend4700.csv</code>, <code>logs/s5_sp_cmp_full_exact_20261014-0220.log</code>.</p>`;
+  const d = document.createElement("div"); d.className = "plot"; d.id = "p-cmp"; $("plots-cmp").appendChild(d);
+  plot(d, { title: "|E_fast − E_first run| at the common stored states", xl: "t (s)", yl: "log₁₀ |ΔE| (V)", series: [{ x: c.t, y: c.lgdE, c: "var(--ours)", dots: true }], note: "10⁻¹⁶ stands for an exact match" });
+}
+// ------------------------------------------------------------------ mesh statistics
+function meshStats() {
+  const M = D.mesh, f = n => (+n).toLocaleString("en-US");
+  const rows = [["vertices", f(M.nodes)], ["elements", `${f(M.elements)}: hexahedra ${f(M.hex)}, prisms ${f(M.prism)}, pyramids ${f(M.pyramid)}, tetrahedra ${f(M.tet)}`],
+    ["domains", f(M.domains)], ["roll node layers (z, mm)", M.zlayers.map(z => (1e3 * z).toFixed(3)).join(", ")],
+    ["top cross-section of one roll", "31,926 nodes, 32,129 quadrilaterals (the reference's top-layer mesh of roll 1)"],
+    ["ap1 pair (z = 193.5 mm)", `${f(M.slaves)} slave nodes, interpolated from the foil-top faces (bilinear on hexahedron tops)`],
+    ["convective boundary faces", `${f(M.conv_quad)} quadrilaterals, ${f(M.conv_tri)} triangles`],
+    ["unknowns per field", `φ_l ${f(M.phil)}, c_l ${f(M.cl)}, φ_s and E ${f(M.phis)}, T ${f(M.T)}; particles ${f(M.particle_unknowns)} (11 per electrode node, ${f(M.electrode_nodes)} nodes)`],
+    ["transient unknowns", `${f(M.unknowns)} (${f(M.field_unknowns)} after particle condensation)`],
+    ["this run", `${D.stats.stored} stored states, ${f(D.stats.newton)} Newton iterations and chord solves, ${(D.stats.wall / 3600).toFixed(2)} h integrator wall time${D.side.settings.segments.length > 1 ? ` (summed over the run and its ${D.side.settings.segments.length - 1} checkpoint resumption${D.side.settings.segments.length > 2 ? "s" : ""})` : ""}, peak memory ${D.stats.memGB.toFixed(1)} GB; MKL Pardiso; temperature segregated; modified Newton`],
+    ["driver line", `<code>${(D.side.settings.header || "").replace(/^== Stage 5: /, "")}</code>`]];
+  $("meshstats").tBodies[0].innerHTML = rows.map(r => `<tr><th style="width:28%">${r[0]}</th><td>${r[1]}</td></tr>`).join("");
+  $("mnote").innerHTML = `What the viewer carries (page budget): the outer faces of every domain group (the can and lid by their outer surface only), the roll sides, and the roll cross-section at each of the ${M.zlayers.length} node layers (the top and bottom ones are the roll's own top and bottom; the others appear as the z clip-plane caps). Fields are quantised to 255 levels per field and time; the hover read-out shows the quantised value. x and y clip planes cut the shells only.`;
+}
+// ------------------------------------------------------------------ start
+(async () => {
+  header(); offsetSection(); t13Section(); gallery(); plots(); cmpSection(); meshStats(); controlsSetup(); unrollSetup();
+  try { await initViewer(); } catch (e) { $("view").innerHTML = `<p style="padding:16px">The 3D viewer needs WebGL and DecompressionStream (a current browser): ${e}</p>`; }
+  drawUnroll();
+  // a link can open the viewer on a slide (#p=<card number>) or a mesh view (#m=top|zoom|ap1|z|all)
+  const h = location.hash.match(/^#(p|m)=(\w+)/);
+  if (h && V.ready) { if (h[1] === "p") { const list = SLIDES.filter(s => D.images[s[0]]); const p = list[+h[2]] && list[+h[2]][2]; p && !p.plot && applyPreset(p); } else { const b = $("pm-" + h[2]); b && b.click(); } }
+})();
+</script>

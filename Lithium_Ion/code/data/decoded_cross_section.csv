@@ -1,0 +1,17 @@
+# The reference's roll cross-section at z = 193.5 mm, from its decoded mesh (scripts/stage0_crosssection.py)
+# areas: straight-sided element faces (vertices only); the reference integrates on curved (quadratic) elements
+quantity,value,unit
+area_neg_roll1,5.344765034e-04,m^2
+area_neg_roll2,5.344765034e-04,m^2
+area_pos_roll1,6.402997608e-04,m^2
+area_pos_roll2,6.402997608e-04,m^2
+area_sep_roll1,4.432844498e-05,m^2
+area_sep_roll2,4.432844498e-05,m^2
+area_neg_cc_foil_roll1,3.216756733e-05,m^2
+area_neg_cc_foil_roll2,3.216756733e-05,m^2
+area_pos_cc_foil_roll1,2.216422249e-05,m^2
+area_pos_cc_foil_roll2,2.216422249e-05,m^2
+area_roll_core_sep_roll1,4.543852112e-04,m^2
+area_roll_core_sep_roll2,4.543852112e-04,m^2
+angular_elements_left_half_annulus,8,1
+angular_elements_right_half_annulus,6,1

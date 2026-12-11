@@ -1,0 +1,26 @@
+# COMSOL mesh mesh2 statistics: element counts from mesh1.mphbin (match dmodel.xml buildOutput)
+# element quality (min, average) per type is in docs/comsol_model_summary.md (dmodel.xml buildOutput)
+element_type,count,nodes_per_element
+hex,506880,8
+tet,67984,4
+prism,37952,6
+pyr,3552,5
+quad,321556,4
+tri,34226,3
+vertices,607456,
+domains_meshed,1659,
+# volume by role [m^3]
+volume_air,1.009949e-04,
+volume_neg,1.020850e-04,
+volume_neg_cc_foil,6.144005e-06,
+volume_neg_connector,4.143534e-06,
+volume_neg_tab,5.616000e-09,
+volume_pos,1.222973e-04,
+volume_pos_cc_foil,4.233366e-06,
+volume_pos_connector,4.143534e-06,
+volume_pos_tab,3.888000e-09,
+volume_roll_core_sep,8.678758e-05,
+volume_rubber,6.193450e-06,
+volume_sep,8.466733e-06,
+volume_steel,3.856363e-05,
+# vertex bounding box [m]: x -0.000000..0.175000, y -0.000000..0.026500, z 0.097000..0.205000

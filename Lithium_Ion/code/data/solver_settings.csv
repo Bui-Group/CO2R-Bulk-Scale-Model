@@ -1,0 +1,14 @@
+# COMSOL study and solver settings (from dmodel.xml); these are the reference run's numerics, not ours.
+item,setting,comsol_node,detail
+study step 1,Current Distribution Initialization (stationary; potentials only),std2/cdi,stol 1e-4
+study step 2,"Time Dependent, output times range(0,60,8000) s",std2/time,rtol 1e-3
+time stepping,"BDF, max order 2, initial step 1 s, events stored before/after",sol3/t1,estrat = exclude (algebraic variables excluded from error estimate); mass matrix 'lumped'
+absolute tolerance,"global factor 0.1 on manual scales (cl 1000, cs 1e4, phi 1)","sol3/v2, sol3/t1",
+nonlinear solver (transient),"Segregated, 5 groups: [phil, phis, cycling states, Icell, phis0], [cl], [cs_neg], [cs_pos], [T]",sol3/t1/se1,"max 10 segregated iterations, Anderson acceleration; group 1 Jacobian every iteration"
+nonlinear solver (initialization),"Fully coupled, damped Newton, min damping 1e-6, max 50 iterations",sol3/s1/fc1,
+linear solver,"direct, PARDISO (AMG/GMG iterative options present but disabled)",sol3/*/d1,
+degrees of freedom,"CDI step: 883557 solved (phil 446964 + phis 436591 + Icell + phis0) + 881738 internal boundary-flux; time-dependent: about 6.63e6 (derived, data/comsol_dof_count.csv)",stationary solver log; scripts/report_dof_count.py,the stored transient log does not print its count
+run time,"42102 s (11 h 42 min) transient, 24 cores, 55.5 GB physical / 107 GB virtual",transient solver log,COMSOL 6.4.0.343
+time steps,173 steps to t = 7802.8 s (log tail shows steps 119-173),transient solver log,
+mesh,"hex 506880, tet 67984, prism 37952, pyramid 3552; 607456 vertices",mesh1.mphbin + dmodel.xml buildOutput,
+particle mesh,"10 elements per particle, vertices at (i/10)^(1/3)",liion2_pce*_pin1_xdim,

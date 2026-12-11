@@ -1,0 +1,44 @@
+# From rest in one run on M0x2 directly (operator, 2026-11-24; O-35): start `air` (the reference's composition), PTC_STEP =
+# :segregated with seg_diag = "transport", seg_chord = "scaled", seg_scale = "columns", Pardiso blocks, one Jacobian per sweep;
+# against stage4_rest_one_m0x2_air200p.toml the sweeps run further (CFL at most 1000, hand-over at a merit of 0.02) and the
+# coupled march starts at CFL 200. Then the second-order jump of the model of record. Check: the states against M0x2/upwind1
+# and M0x2/default.
+stage = 4
+mesh  = "all"
+name  = "restoneM0x2air1000p"
+
+[switches]
+REACTIONS = "on"
+ENERGY = "solve"
+WALL_TREATMENT = "wallfunction"
+WF_FORM = "blended"
+LOCAL_DTAU = "factors"
+DTAU_SOURCE = "kgrowth_relax"
+TRACE_UPDATE = "log1p"
+SPECIES_NORM = "yequiv"
+MERIT_SCALE = "massflux"
+CFL_GROWTH = "easy"
+
+[numerics]
+max_iter_ptc = 40.0
+
+[ptc]
+seg_handover = 0.02
+seg_cfl_max = 1000
+seg_jac = "sweep"
+seg_chord = "scaled"
+seg_diag = "transport"
+seg_scale = "columns"
+seg_linear = "pardiso"
+seg_handover_cfl = 200
+
+
+[stage4]
+coarse = "M0"
+fine = "M0x2"
+reuse_steady = false
+steady_after_stagnation = true
+cases = [
+  { name = "rest-x2air1000p", mesh = "M0x2", start = "air", switches = { CONVECTION = "upwind1", PTC_STEP = "segregated" } },
+  { name = "rest-x2air1000p-jump", mesh = "M0x2", start = "case:M0x2/rest-x2air1000p", numerics = { max_halvings = 2.0 } },
+]

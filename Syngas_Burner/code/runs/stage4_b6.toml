@@ -1,0 +1,39 @@
+# Stage 4 run file for B6 (§7.5, diagnostic, once): the reference's path on M0 from the fluid at rest, air without products, T₀,
+# k_cf, ω_cf (the seeds enter only through the coflow inlet), PTC from CFL₀ = cfl0; first order (:upwind1), the best chance from
+# rest; compared with M0/upwind1 by the driver (B6 row): does it ignite, after how many pseudo-steps, on which branch.
+# Stage 4 run file (guide §14.6): heat release and variable density, the full model (REACTIONS = :on, ENERGY = :solve; species
+# in ℓ = ln Y, T per cell). M0 first (Stage-2 gate, item 6): the production state from the converged Stage-3 M0 state with T from
+# the adiabatic mixing enthalpy (§7.3), PTC from CFL₀ = 0.1 (cfl0_stage4), second order at once (§7.4: Stages 3 and 4 start
+# from a converged second-order state). M0×2 is added once M0 is at the gate.
+stage = 4
+mesh  = "all"
+name  = "b6"
+
+[switches]
+REACTIONS = "on"
+ENERGY = "solve"
+WALL_TREATMENT = "wallfunction"
+WF_FORM = "blended"
+# the path devices approved for Stage 4 at the Stage-3 gate (item 1): per-cell Δτ factors (F2-6), the k-growth cap relaxed with
+# the merit (F2-6b with F3-4), F2-4's trace map, F3-1's Y-equivalent species weights, F3-3's mass-flux merit, F3-5's CFL growth
+# on easy steps; max_iter_ptc 40 (F1-3) in [numerics]; the steady solve after a stagnated march (device 5); the polish in the
+# guide's weights (driver)
+LOCAL_DTAU = "factors"
+DTAU_SOURCE = "kgrowth_relax"
+TRACE_UPDATE = "log1p"
+SPECIES_NORM = "yequiv"
+MERIT_SCALE = "massflux"
+CFL_GROWTH = "easy"
+
+[numerics]
+max_iter_ptc = 40.0
+
+[stage4]
+coarse = "M0"
+fine = "M0x2"
+reuse_steady = true
+steady_after_stagnation = true
+cases = [
+  { name = "upwind1", mesh = "M0", start = "stage3:M0/upwind1", switches = { CONVECTION = "upwind1" } },
+  { name = "air", mesh = "M0", start = "air", switches = { CONVECTION = "upwind1" } },
+]

@@ -1,0 +1,17 @@
+# Stage 2 lumped energy balance: volume per domain role (decoded mesh, straight-sided elements) and the
+# convective area (scripts/stage2_thermal_data.py). Properties per role come from data/parameters.csv.
+quantity,value,unit
+volume_air,1.009949000e-04,m^3
+volume_neg,1.020850121e-04,m^3
+volume_neg_cc_foil,6.144005364e-06,m^3
+volume_neg_connector,4.143534300e-06,m^3
+volume_neg_tab,5.616000000e-09,m^3
+volume_pos,1.222972545e-04,m^3
+volume_pos_cc_foil,4.233366508e-06,m^3
+volume_pos_connector,4.143533440e-06,m^3
+volume_pos_tab,3.888000000e-09,m^3
+volume_roll_core_sep,8.678758000e-05,m^3
+volume_rubber,6.193450000e-06,m^3
+volume_sep,8.466732988e-06,m^3
+volume_steel,3.856363700e-05,m^3
+area_convective,5.182400000e-02,m^2

@@ -1,0 +1,34 @@
+# Mesh levels (guide sec. 9.1; review decisions sec. 29.3 R2). One row per graded block. Lengths in m; the blocks' lengths are
+# fixed by the geometry rows of data/parameters.csv (R = D/2, t_w, W = 50 D, L_p = 10 D, H = 130 D) and are not repeated here.
+# spec says which pair defines the block: "N,q" (count and largest/smallest width ratio; the reference's way, M0 family) or
+# "N,h_min" (count and smallest width; q computed by bisection, rule N17, the M1 family). fine_end: right | left | both, as the
+# graded() function of sec. 9.1 (r blocks run from the axis outward, z blocks from z = 0 upward).
+# status: M0 = the reference's counts and ratios (reference setting, confirmed by its exported nodes, comsol_reference/README.md);
+# M0x2 = every count doubled at the same ratio (review decision 2026-10-31; = COMSOL refine2); M0x4 = Stage 1 order check only;
+# M1 = wall-resolved, WALL_TREATMENT = :integrate only, after Tuesday (guide choice); T12x16 = the unit-test mesh (guide choice).
+mesh,block,direction,N,q,h_min,spec,fine_end,status
+M0,jet,r,20,4,,"N,q",right,reference setting
+M0,lip,r,20,8,,"N,q",both,reference setting
+M0,coflow,r,20,400,,"N,q",left,reference setting
+M0,pipe,z,20,200,,"N,q",right,reference setting
+M0,downstream,z,200,250,,"N,q",left,reference setting
+M0x2,jet,r,40,4,,"N,q",right,decision 2026-10-31
+M0x2,lip,r,40,8,,"N,q",both,decision 2026-10-31
+M0x2,coflow,r,40,400,,"N,q",left,decision 2026-10-31
+M0x2,pipe,z,40,200,,"N,q",right,decision 2026-10-31
+M0x2,downstream,z,400,250,,"N,q",left,decision 2026-10-31
+M0x4,jet,r,80,4,,"N,q",right,guide choice
+M0x4,lip,r,80,8,,"N,q",both,guide choice
+M0x4,coflow,r,80,400,,"N,q",left,guide choice
+M0x4,pipe,z,80,200,,"N,q",right,guide choice
+M0x4,downstream,z,800,250,,"N,q",left,guide choice
+M1,jet,r,48,,4.0e-6,"N,h_min",right,guide choice
+M1,lip,r,40,,4.0e-6,"N,h_min",both,guide choice
+M1,coflow,r,64,,4.0e-6,"N,h_min",left,guide choice
+M1,pipe,z,48,,4.0e-6,"N,h_min",right,guide choice
+M1,downstream,z,240,,4.0e-6,"N,h_min",left,guide choice
+T12x16,jet,r,4,2,,"N,q",right,guide choice
+T12x16,lip,r,2,1,,"N,q",both,guide choice
+T12x16,coflow,r,6,8,,"N,q",left,guide choice
+T12x16,pipe,z,6,4,,"N,q",right,guide choice
+T12x16,downstream,z,10,8,,"N,q",left,guide choice

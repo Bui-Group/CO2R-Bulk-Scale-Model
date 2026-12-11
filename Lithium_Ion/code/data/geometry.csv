@@ -1,0 +1,28 @@
+# Cell and jelly-roll geometry. Sources: dmodel.xml geometry sequence (parameters), decoded mesh (scripts/decode_mesh_geometry.py), pptx slide 3.
+quantity,value,unit,source
+cell outer x (width),0.175,m,mesh1.mphbin vertex bounding box; slide 3 says 175 mm
+cell outer y (thickness),0.0265,m,mesh1.mphbin vertex bounding box; slide 3 says 27 mm
+cell outer z extent,0.108,m,mesh1.mphbin: z 0.097 to 0.205 m; slide 3 dimension '96 mm' is the jelly-roll height (H_jr = 95.5 mm)
+can bottom thickness,0.001,m,"domain 1 steel, z 0.097-0.098 (geometry_domains.csv)"
+can wall thickness x / y,0.00075 / 0.0006,m,air domain 3 starts 0.75 mm / 0.6 mm inside the can (geometry_domains.csv)
+lid (top cap) z range,0.198-0.200,m,domain 1607 steel
+insulating plate z range,0.1935-0.198,m,domain 1608 rubber
+jelly rolls,2,-,Mirror 1 about y = 0 in the work plane
+roll centres (work-plane y),+/-0.00575,m,y_postion
+roll width W_roll,0.161,m,Th_roll + 2*75 mm
+roll thickness Th_roll,0.011,m,
+roll height H_jr,0.0955,m,extrusion distance of every layer
+roll z range (global),0.098-0.1935,m,geometry_domains.csv (cores 228/229)
+windings per roll N_units,8.0,-,
+unit thickness L_unit,5.16E-4,m,sep|neg|Cu|neg|sep|pos|Al|pos
+layers in left end semicircle (c1),65,-,"outer radius Th_roll/2, 8 units + 1 separator"
+layers in right end semicircle (c3),57,-,"outer radius (Th_roll - L_unit)/2, centre offset +L_unit/2"
+tab footprint width,0.018,m,3*w_cc (rectangles r32-r35)
+tab height H_tab,0.0015,m,extrusion of foil faces above the roll
+positive tabs global x,0.0295-0.0475,m,"geometry_domains.csv domains 1619-1634 (16 tabs, Al 9 um)"
+negative tabs global x,0.1295-0.1475,m,"geometry_domains.csv domains 1637-1652 (16 tabs, Cu 13 um)"
+work plane origin (global),"(0.0875, 0.01325, 0.1935)",m,"p:buildwpmatrix of wp1; local x = -X, local y = -Y (inferred)"
+geometry entities,"1659 domains, 6812 boundaries, 8890 edges, 3786 vertices (after Collapse Faces 1; Form Assembly: 6818/8900/3790)",-,model report section 2.2 Geometry statistics; Form Assembly build message
+"positive electrode volume, all 400 domains",1.2230e-4,m^3,geometry_domains.csv
+positive electrode volume in intop3 (374 domains),1.1461275860e-4,m^3,capacity integral; 26 unpaired domains excluded; sum of the 374 intop3 domains in geometry_domains.csv
+1C current Qcell/3600,17.21,A,intop3 volume x 21190 x 0.89 x F x 0.297 / 3600; slide 12 says ~17 A; log scale 17

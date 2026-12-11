@@ -780,8 +780,8 @@ Temperature scaling from 25°C: multiply 25°C values by `(T/298.15) × (η(25°
 | i₀_CO2R | 540 (initial guess) | A/m² | Initial guess taken from Seteiz 2024 table S2 for Ag/CNT in 1 M CsHCO₃. Use as the starting kinetics for Stages 1–4; the fitting procedure (§17, run after Stage 4) will determine the final value. |
 | λ_MHC | 1.8 (initial guess) | eV | Reorganization energy (inner-sphere + outer-sphere reorganization for CO₂/CO₂•⁻ on Ag). The fit is weakly sensitive to λ in the 1.5–2.0 eV window. Marcus 1965; Chidsey 1991. |
 | c_ref | 1000 | mol/m³ | Reference concentration for MHC normalization |
-| HER_prefactor | 2.409×10¹³ (initial guess) | mA/cm² | Arrhenius pre-exponential (multiplied by exp(−Eₐ(pH)/RT) to give i₀_HER in mA/cm²; convert with ×10 to get A/m²). Fitted in log-space; use as the starting kinetics for Stages 1–4; the fitting procedure (§17, run after Stage 4) will determine the final value. |
-| α_c | 0.0872 (initial guess) | — | Cathodic transfer coefficient HER (effective). Note: α_c_HER ≈ 0.09 implies a Tafel slope of ~735 mV/decade at 50°C (2.303 RT/(α_c F) = 0.06413/0.0872 ≈ 0.735 V/dec), much larger than the ~128 mV/dec ideal for a 1-electron rate-limiting step at 50°C (118 mV/dec at 25°C). This is an *empirical* fit parameter that absorbs (a) the pH dependence of the Frumkin double-layer correction, (b) Volmer-Heyrovsky/Tafel mechanism crossover, and (c) reaction-order non-idealities not captured by the simple BV form. Treat as fitting freedom, not a physical Frumkin coefficient. |
+| HER_prefactor | 2.409×10¹³ (initial guess) | mA/cm² | Also written `HER_pf` (§11, §13, §17). Arrhenius pre-exponential (multiplied by exp(−Eₐ(pH)/RT) to give i₀_HER in mA/cm²; convert with ×10 to get A/m²). Fitted in log-space; use as the starting kinetics for Stages 1–4; the fitting procedure (§17, run after Stage 4) will determine the final value. |
+| α_c | 0.0872 (initial guess) | — | Also written `α_c_HER` (§11, §17; code `alpha_c_HER()`). Cathodic transfer coefficient HER (effective). Note: α_c_HER ≈ 0.09 implies a Tafel slope of ~735 mV/decade at 50°C (2.303 RT/(α_c F) = 0.06413/0.0872 ≈ 0.735 V/dec), much larger than the ~128 mV/dec ideal for a 1-electron rate-limiting step at 50°C (118 mV/dec at 25°C). This is an *empirical* fit parameter that absorbs (a) the pH dependence of the Frumkin double-layer correction, (b) Volmer-Heyrovsky/Tafel mechanism crossover, and (c) reaction-order non-idealities not captured by the simple BV form. Treat as fitting freedom, not a physical Frumkin coefficient. |
 | E_act_HER | 83000 | J/mol | Activation energy HER (pH=0) |
 | dE_act/dpH | 1000 | J/(mol·pH) | pH sensitivity of E_act, Quaino et al. |
 
@@ -820,7 +820,7 @@ Temperature scaling from 25°C: multiply 25°C values by `(T/298.15) × (η(25°
 | ε_GDL | 0.52 | — | Sigracet 39BC porosity |
 | ε_G (CL) | 0.34 | — | CL gas void fraction |
 | κ_GDL | 8.4×10⁻¹³ | m² | Sigracet 39BC dry Darcy permeability — no saturation correction (GDL has no liquid in this model) |
-| κ_CL | 8.0×10⁻¹⁶ × (1−S)^3 ≈ 7.0×10⁻¹⁷ | m² | Darcy permeability CL, Leverett-style saturation correction with S = ε_I/(ε_I+ε_G) ≈ 0.558 |
+| κ_CL | 8.0×10⁻¹⁶ × (1−S)^3 ≈ 6.9×10⁻¹⁷ | m² | Darcy permeability CL, Leverett-style saturation correction with S = S_pore = ε_I/(ε_I+ε_G) ≈ 0.558 (§8.3) |
 | μ_gas | 1.59×10⁻⁵ | Pa·s | Wilke mixing rule at 50°C, x_CO₂ = 0.88, x_H₂O = 0.12 |
 
 **Bruggeman corrections (gas-phase diffusivities):**
@@ -867,17 +867,17 @@ So φ_s at the catalyst surface differs from `V_applied` (set at the current col
 | L_elec | 0.0225 | m | Electrode/characteristic length, Lees et al. 2024 |
 | Q_elyte | 25 | mL/min | Electrolyte flowrate |
 | A_ch | 6.4×10⁻⁷ | m² | Channel cross-section (0.8 mm × 0.8 mm) |
-| d_h | 8.0×10⁻⁴ | m | Hydraulic diameter (square channel) |
+| d_h | 8.0×10⁻⁴ | m | Hydraulic diameter (square channel). Not used by the model: k_MT uses L_elec (§7.2) |
 | ρ_elec | 1000 | kg/m³ | Approximated as water |
 | μ_elec | 1.0×10⁻³ | Pa·s | Approximated as water |
-| Re | u_elec×L_elec×ρ_elec/μ_elec ≈ 14648 | — | Blasius flat-plate Re |
+| Re | u_elec×L_elec×ρ_elec/μ_elec ≈ 14648 | — | Blasius flat-plate Re, with u_elec = Q_elyte/A_ch ≈ 0.651 m/s (§7.2) |
 
 ### 8.10 Gas-Liquid Interface Parameters
 
 | Symbol | Value | Units | Notes |
 |--------|-------|-------|-------|
 | H_CO2(T=25°C) | 34.0 | mol/(m³·atm) | Henry's constant CO₂ at 25°C |
-| ΔH_sol | 2400 | K | van't Hoff temperature sensitivity |
+| ΔH_sol | 2400 | K | van't Hoff temperature sensitivity, given as ΔH_sol/R (hence K) |
 | k_GL | 1×10⁻⁴ | m/s | GL mass transfer coefficient |
 | a_v_GL | 3×ε_G/R_pore ≈ 4.08×10⁷ | m⁻¹ | Ionomer/gas-pore contact area per CL volume; R_pore = 25 nm |
 
@@ -929,7 +929,7 @@ Use `np_flux` for **all** Stage 5 face fluxes: interior faces AND the right boun
 
 **Graded mesh for CL (recommended):**
 ```julia
-function make_cl_mesh(N_CL, L_CL; q=1.2)
+function make_cl_mesh(N_CL, L_CL; q=1.3)
     # Geometric progression with refinement at x=L_CL (electrolyte side)
     # q > 1: cells get larger toward x=0 (GDL side)
     #
@@ -1517,7 +1517,7 @@ using Printf
 
 const STAGE1_CACHE = joinpath(@__DIR__, "output_stage1", "cache")
 
-function save_stage1(u::Vector{Float64}, V::Float64)
+function save_stage1(u::Vector{Float64}, V::Float64)   # V: applied voltage in volts vs RHE (also in the file name)
     mkpath(STAGE1_CACHE)
     fn = joinpath(STAGE1_CACHE, @sprintf("s1_V%.6f.bin", V))
     open(fn, "w") do f
@@ -1656,7 +1656,7 @@ If kinetics change (e.g., re-fitting i0), **delete the entire cache directory** 
 | 3 | Stefan-Maxwell gas transport (CO₂/CO/H₂/H₂O coupled) | 5×N_CL + 4×(N_GDL+N_CL) = 1200 / 300 | =0 | =V_applied | yes |
 | 4 | Darcy pressure (already a DOF in Stage 3 — finalize the pressure equation) | 1200 / 300 | =0 | =V_applied | yes |
 | Fit | Fit i₀_CO2R, λ_MHC, HER_pf, α_c against experimental currents using Stage 4 residual | 1200 / 300 | =0 | =V_applied | yes |
-| 5 | **Potentials**: φ_L (NP migration, N_CL DOFs) + φ_s (solid Ohm's law on GDL+CL, N_GDL+N_CL DOFs) — **uses fitted kinetics** | 1200 + N_CL + (N_GDL+N_CL) = 1480 / 370 | **solved (DOF)** | **solved (DOF)** | yes |
+| 5 | **Potentials**: φ_L (NP migration, N_CL DOFs) + φ_s (solid Ohm's law on GDL+CL, N_GDL+N_CL DOFs) — **uses fitted kinetics** | 5×N_CL + 4×(N_GDL+N_CL) + N_CL + (N_GDL+N_CL) = 1480 / 370 | **solved (DOF)** | **solved (DOF)** | yes |
 
 **Stages 1–4 use the simplified kinetics:** `φ_L_local = 0` and `φ_s_local = V_applied_SHE` everywhere. The kinetics functions in §4 still take both arguments, but the caller passes constants. This means the fitted parameters from Stage 4 are *apparent* values that absorb the missing potential drops, but the framework (transport, BCs, gas, Darcy) gets validated stage by stage in isolation.
 
@@ -1735,7 +1735,7 @@ end
 
 **Cache directory:** `output_stage2/cache/` — prefix `s2_`
 
-**Warm-start:** Load Stage 1 cache at each voltage as initial guess.
+**Warm-start (optional; the stage is self-anchoring, §9.5.5, §10.5):** Load Stage 1 cache at each voltage as initial guess.
 
 **Change:** Replace the last face flux only:
 ```julia
@@ -1748,7 +1748,7 @@ J[i, N+1] = -k_MT[i] * (c_eq[i] - c[i,N])   # convective Neumann, sign matches N
 
 **New physicality checks:**
 - Compute `Bi_i = k_MT,i × L_CL / D_eff,i` (Biot number). Should be O(0.1–10).
-- `c_CO₂(aq)(L_CL)` at high current should approach 0 (depletion-limited; CO₂ is consumed by the CL and only supplied from the GDL side). OH⁻ is *produced* in the CL, so `c_OH⁻(L_CL)` should sit noticeably *above* the bulk equilibrium `c_eq_OH⁻ ≈ 9.3×10⁻³ mol/m³` — not near zero.
+- `c_CO₂(aq)(L_CL)` at high current should approach 0 (depletion-limited: CO₂ is supplied mainly from the GDL side and consumed in the CL; where `c_CO2(L_CL) < c_eq_CO2` the electrolyte face also resupplies some, see the flux check below). OH⁻ is *produced* in the CL, so `c_OH⁻(L_CL)` should sit noticeably *above* the bulk equilibrium `c_eq_OH⁻ ≈ 9.3×10⁻³ mol/m³` — not near zero.
 - Check the species flux at the electrolyte face equals `k_MT × (c_i(L_CL) − c_eq_i)` (same `(c_local − c_eq)` form as §7.2). The sign falls out naturally: for OH⁻ (produced in CL, `c_OH(L_CL) > c_eq_OH`) it's positive (leaving the CL); for CO₂ (depleted at the electrolyte side, `c_CO2(L_CL) < c_eq_CO2`) it's negative (reservoir resupplying). No species-specific sign rule — just whatever falls out of the concentration difference.
 
 > **🛑 STOP GATE:** Generate Stage 2 plots, including overlay vs Stage 1, commit, and STOP for human review.
@@ -1761,7 +1761,7 @@ J[i, N+1] = -k_MT[i] * (c_eq[i] - c[i,N])   # convective Neumann, sign matches N
 
 **Cache directory:** `output_stage3/cache/` — prefix `s3_`
 
-**Warm-start:** Liquid DOFs from Stage 2 cache. Gas DOFs from a gas-only bootstrap (see below).
+**Warm-start (optional; the stage is self-anchoring, §9.5.5, §10.5):** Liquid DOFs from Stage 2 cache. Gas DOFs from a gas-only bootstrap (see below).
 
 **New DOFs:** `4 × (N_GDL + N_CL)` gas DOFs (ω_CO₂, ω_CO, ω_H₂, p_gas at every gas cell). Total at production default mesh (N_CL=80, N_GDL=120): `400 + 800 = 1200` DOFs. (At dev mesh N_CL=20, N_GDL=30: `100 + 200 = 300` DOFs.)
 
@@ -1810,7 +1810,7 @@ so `p` is **exactly** uniform at 1 atm and `ρ = p M_n/(RT)` is a constant. Stag
 
 **Cache directory:** `output_stage4/cache/` — prefix `s4_`
 
-**Warm-start:** Direct from Stage 3 cache (no new DOFs).
+**Warm-start (optional; the stage is self-anchoring, §9.5.5, §10.5):** Direct from Stage 3 cache (no new DOFs).
 
 **Stage 4 still uses simplified kinetics:** `phi_L_local = 0`, `phi_s_local = V_applied_SHE`. Potentials still come in Stage 5.
 
@@ -1859,7 +1859,7 @@ Once Stage 4 is converged and the physicality checks pass, run the kinetic param
 
 After the fit, the fitted parameters are *apparent* values that absorb the ~50–150 mV potential drops missing from Stages 1–4. These apparent parameters are then used in Stage 5 where the full potential physics corrects the driving force. The resulting Stage 5 currents may differ from the fit targets by 10–30% — this is expected and physically correct.
 
-> **🛑 STOP GATE:** Print fitted parameters, generate Stage 4 polarization plots with fitted kinetics overlaid on experimental data, and STOP for human review before proceeding to Stage 5.
+> **🛑 STOP GATE:** Print fitted parameters, generate Stage 4 polarization plots with fitted kinetics overlaid on experimental data, and STOP for human review before proceeding to Stage 5. The §17.6 criteria that need the Stage 5 sweep (qualitative criterion 4, the Sweep coverage row and the third bullet of the decision rule) cannot be checked here: check them at the Stage 5 gate, and return to the fit if they fail.
 
 ---
 
@@ -2132,7 +2132,8 @@ c_eq = solve_buffer_equilibrium(1000, 1000)
 print(f"pH = {c_eq.pH:.2f}")  # should be ~8.23 (bicarbonate equivalence point = (pKa1+pKa2)/2 at 50°C, from K_w, K_2, K_3 — NOT 8, that's the anode reference pH used only for RHE→SHE conversion)
 print(f"c_CO2 = {c_eq.CO2:.3f} mol/m³")  # ~11 mol/m³ at the bicarbonate equivalence point
                                           # (this is the CL-bulk CO₂ from carbonate equilibrium with 1 M total carbonate;
-                                          #  NOT the Henry's-law boundary value ~12.8 mol/m³, which applies at the GDL face in Stages 1–4)
+                                          #  NOT the Henry's-law boundary value at the GDL face: ~16.0 mol/m³ in Stages 1–2 (van 't Hoff only),
+                                          #  ~12.8 mol/m³ in Stages 3–4 (with Sechenov); see §2 and §7.4)
 print(f"charge balance = {c_eq.H + 1000 - c_eq.OH - c_eq.HCO3 - 2*c_eq.CO3:.2e}")
 ```
 
@@ -2171,7 +2172,7 @@ For selected voltages spanning the full reporting window V ≈ −1.0 to −3.0 
 **Gas profiles (Stage 3+):**
 - `x_CO₂(x)` across GDL + CL: decreases from 0.88 at inlet
 - `x_CO(x)`, `x_H₂(x)`: increase through CL
-- `p(x)`: slight pressure drop (O(Pa))
+- `p(x)`: falls across the CL by a few hundred Pa to ~1 kPa, rising with current (Stage 4 checks, §11); the drop across the GDL is small
 
 ### 12.4 Residual Convergence Check
 
@@ -2192,10 +2193,18 @@ At every voltage, verify mass conservation:
 Σ fluxes at boundaries + Σ sources in CL = 0
 ```
 
-For CO₂(aq):
+For CO₂(aq), including the buffer reactions (`S_CO2` from §5, scaled by ε_I as in the FV form):
 ```
-J_CO2_in(x=0) - J_CO2_out(x=L_CL) + ∫R_PT dx - ∫R_CO2R dx = 0
+J_CO2_in(x=0) - J_CO2_out(x=L_CL) + ∫R_PT dx - ∫R_CO2R dx + ∫ε_I S_CO2 dx = 0
 ```
+
+The buffer term is not small: at high current, CO₂ + OH⁻ → HCO₃⁻ consumes several times more CO₂ than the electrode does (see the Stage 4 checks in §11). Without it this balance fails by orders of magnitude even on a correct solution.
+
+Equivalently, check total dissolved carbon (CO₂ + HCO₃⁻ + CO₃²⁻), whose buffer sources sum to zero:
+```
+J_C_in(x=0) - J_C_out(x=L_CL) + ∫R_PT dx - ∫R_CO2R dx = 0,    J_C = J_CO2 + J_HCO3 + J_CO3
+```
+At x = 0 only CO₂(aq) carries a flux; at x = L_CL all three carbon species have Robin fluxes.
 
 In Stage 5, `J_CO2_in(x=0) = 0` (§11 Stage 5 note 15): CO₂(aq) enters the liquid only through R_PT and across the electrolyte boundary.
 
@@ -2777,7 +2786,7 @@ The −2.413 V RHE point sits at the CO transport-limited plateau where small ch
 **Decision rule: STOP fitting when all of the following are true:**
 - All per-point current tolerances above are met
 - All qualitative criteria 1–5 above are satisfied
-- Stage 5 89-voltage sweep (with fitted kinetics) completed with 89/89 convergence on one continuous branch
+- Stage 5 89-voltage sweep (with fitted kinetics) completed with 89/89 convergence on one continuous branch (checked at the Stage 5 gate, after the fit's own stop)
 
 If any of these fail, investigate the solver (warm-start source, max_iter, branch drift — see §11 Stage 5 gotchas) *before* tweaking parameters further. Parameter tweaks will not fix a broken sweep.
 

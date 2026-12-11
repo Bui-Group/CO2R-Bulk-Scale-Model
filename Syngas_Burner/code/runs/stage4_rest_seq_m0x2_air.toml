@@ -1,0 +1,47 @@
+# From the reference's initial state (air at rest, no seeds in the interior) to M0×2 in one run, through M0 (operator, 2026-11-24;
+# O-35): runs/stage4_rest_seq_m0x2_t.toml with the start `air` on M0 and the four settings of the sweeps of 2026-11-24
+# (seg_diag = "transport", seg_chord = "scaled", seg_scale = "columns", seg_bounds = "dtau") on both meshes, nothing reused:
+# (1) M0 from rest by the sweeps (CFL at most 200, one Jacobian per sweep, Pardiso blocks) and the coupled first-order march
+# from the sweeps' CFL (the M0 leg of runs/stage4_rest_one_m0_air200bh.toml); (2) its state prolonged to M0×2 (§7.3 row 5),
+# at least 10 sweeps there from CFL 1 with UMFPACK blocks, no hand-over and no CFL growth after a sweep that limits more than
+# 0.1 % of the unknowns, then the coupled first-order march from CFL 1; (3) the second-order jump of the model of record on
+# M0×2. Check: the states against M0x2/upwind1 and M0x2/default.
+stage = 4
+mesh  = "all"
+name  = "restseqM0x2air"
+
+[switches]
+REACTIONS = "on"
+ENERGY = "solve"
+WALL_TREATMENT = "wallfunction"
+WF_FORM = "blended"
+LOCAL_DTAU = "factors"
+DTAU_SOURCE = "kgrowth_relax"
+TRACE_UPDATE = "log1p"
+SPECIES_NORM = "yequiv"
+MERIT_SCALE = "massflux"
+CFL_GROWTH = "easy"
+
+[numerics]
+max_iter_ptc = 40.0
+
+[ptc]
+seg_handover = 0.03
+seg_cfl_max = 200
+seg_jac = "sweep"
+seg_chord = "scaled"
+seg_diag = "transport"
+seg_scale = "columns"
+seg_bounds = "dtau"
+seg_linear = "pardiso"
+
+[stage4]
+coarse = "M0"
+fine = "M0x2"
+reuse_steady = false
+steady_after_stagnation = true
+cases = [
+  { name = "seqa-m0", mesh = "M0", start = "air", switches = { CONVECTION = "upwind1", PTC_STEP = "segregated" }, ptc = { seg_handover_cfl = 200 } },
+  { name = "seqa-x2", mesh = "M0x2", start = "prolong:M0/seqa-m0", switches = { CONVECTION = "upwind1", PTC_STEP = "segregated" }, cfl0 = 1.0, ptc = { seg_min_sweeps = 10, seg_linear = "umfpack", seg_handover_clip = 0.001, seg_growth_clip = 0.001 } },
+  { name = "seqa-x2-jump", mesh = "M0x2", start = "case:M0x2/seqa-x2", numerics = { max_halvings = 2.0 } },
+]

@@ -1,0 +1,16 @@
+# Measurement uncertainties of the flame A data (validation only: read by plots/stage5_tables.py, by no Julia code). Opened 2026-11-02 by the
+# build agent: literature/tnf_sandchn/SANDchnDoc11.pdf (Barlow, Fiechtner, Carter, Flury, Release 1.1, 2002).
+# Table 3, p. 4: "Relative standard deviations of scalars measured in flat flames and estimated systematic uncertainties";
+# the systematic column is the "absolute accuracy of averaged values" (p. 3). Where Table 3 gives a range, the source's own
+# figures plot the larger value (Fig. A7 caption, p. 13): band_rel is that larger value. Y_O2 and the Bilger mixture fraction
+# have no entry in Table 3; the LDV means have no stated uncertainty in SANDchnDoc11 (its Ref. [7], Flury 1998, not opened).
+id,quantity,systematic_low,systematic_high,band_rel,precision_rms,unit,source,source_location,status,notes
+unc_T,T,0.02,0.02,0.02,0.01,relative,SANDchnDoc11,Table 3 p. 4,verified,precision at 2140 K (premixed CH4/air phi 0.96)
+unc_YN2,Y_N2,0.03,0.03,0.03,0.02,relative,SANDchnDoc11,Table 3 p. 4,verified,precision at Y 0.73 and 2140 K
+unc_YH2O,Y_H2O,0.03,0.05,0.05,0.05,relative,SANDchnDoc11,Table 3 p. 4,verified,precision at Y 0.12 and 2140 K
+unc_YCO2,Y_CO2,0.03,0.05,0.05,0.06,relative,SANDchnDoc11,Table 3 p. 4,verified,precision at Y 0.14 and 2140 K
+unc_YCO,Y_CO,0.05,0.10,0.10,0.13,relative,SANDchnDoc11,Table 3 p. 4,verified,precision at Y 0.062 and 2020 K (premixed CH4/air phi 1.27)
+unc_YH2,Y_H2,0.05,0.10,0.10,0.17,relative,SANDchnDoc11,Table 3 p. 4,verified,precision at Y 0.003 and 2020 K
+unc_YO2,Y_O2,,,,,relative,SANDchnDoc11,Table 3 p. 4 (no entry),not stated by the source,compared without a band
+unc_Z,Z_bilger,,,,,relative,SANDchnDoc11,Table 3 p. 4 (no entry),not stated by the source,compared without a band; Z_st = 0.295 (p. 5)
+unc_LDV,u (LDV mean),,,,,m/s,SANDchnDoc11,p. 4 (methods; Ref. [7] Flury 1998 not opened),not stated by the source,compared without a band; the bulk velocity 76.0 +- 1.5 m/s (Table 1 p. 2) and the coflow 0.65 m/s (ETH) against 0.75 m/s (Sandia) (p. 2) are the stated flow uncertainties

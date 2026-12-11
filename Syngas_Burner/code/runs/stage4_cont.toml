@@ -1,0 +1,57 @@
+# Stage 4 continuations on M0 (G4.5 smoothing, the E_props budget runs of §19.5, the G4.8 ablation, one switch at a time), each
+# from the converged M0/default (reused, with M0 :upwind1); wf-log keeps the blended-WF inlet profile (no pipe re-solve: an
+# approximation of the ablation, stated); fbeta-off did not converge at Stage 2 (F2-10).
+# Stage 4 run file (guide §14.6): heat release and variable density, the full model (REACTIONS = :on, ENERGY = :solve; species
+# in ℓ = ln Y, T per cell). M0 first (Stage-2 gate, item 6). The guide's direct second-order march from the Stage-3 state with
+# T from the adiabatic mixing enthalpy (§7.3, CFL₀ 0.1; run s4_all_default_20261101-1844) rejected its seventh step after 40
+# iterations at CFL 12.6, while the first-order march from the Stage-3 :upwind1 state (F3-2, approved for Stage 4; run
+# s4_all_upwind1_20261101-1844) converged; so the production path is Stage 3's: :upwind1 first, then the jump to :vanalbada at
+# CFL₀ 10 with the θ_lim ladder as the automatic fallback (max_halvings 2 for the jump only). M0×2 is added once M0 is at the gate.
+stage = 4
+mesh  = "all"
+name  = "cont"
+
+[switches]
+REACTIONS = "on"
+ENERGY = "solve"
+WALL_TREATMENT = "wallfunction"
+WF_FORM = "blended"
+# the path devices approved for Stage 4 at the Stage-3 gate (item 1): per-cell Δτ factors (F2-6), the k-growth cap relaxed with
+# the merit (F2-6b with F3-4), F2-4's trace map, F3-1's Y-equivalent species weights, F3-3's mass-flux merit, F3-5's CFL growth
+# on easy steps; max_iter_ptc 40 (F1-3) in [numerics]; the steady solve after a stagnated march (device 5); the polish in the
+# guide's weights (driver)
+LOCAL_DTAU = "factors"
+DTAU_SOURCE = "kgrowth_relax"
+TRACE_UPDATE = "log1p"
+SPECIES_NORM = "yequiv"
+MERIT_SCALE = "massflux"
+CFL_GROWTH = "easy"
+
+[numerics]
+max_iter_ptc = 40.0
+
+[stage4]
+coarse = "M0"
+fine = "M0x2"
+reuse_steady = true
+steady_after_stagnation = true
+cases = [
+  { name = "upwind1", mesh = "M0", start = "stage3:M0/upwind1", switches = { CONVECTION = "upwind1" } },
+  { name = "default", mesh = "M0", start = "case:M0/upwind1", export_fields = true, numerics = { max_halvings = 2.0 } },
+  { name = "n64", mesh = "M0", start = "case:M0/default", numerics = { smoothmin_n = 64.0 } },
+  { name = "eps-up", mesh = "M0", start = "case:M0/default", numerics = { upwind_eps = 1.0e-4 } },
+  { name = "eps-lim", mesh = "M0", start = "case:M0/default", numerics = { limiter_eps = 1.0e-4 } },
+  { name = "gpen-1e5", mesh = "M0", start = "case:M0/default", numerics = { gamma_pen = 1.0e5 } },
+  { name = "props-comsol", mesh = "M0", start = "case:M0/default", switches = { PROPS_CP = "comsol_ratio" } },
+  { name = "diff-scale", mesh = "M0", start = "case:M0/default", numerics = { diff_scale = 1.1 } },
+  { name = "enthalpy-diffusion-off", mesh = "M0", start = "case:M0/default", switches = { ENTHALPY_DIFFUSION = "off" } },
+  { name = "visc-diss-off", mesh = "M0", start = "case:M0/default", switches = { VISC_DISS = "off" } },
+  { name = "tau-beta0", mesh = "M0", start = "case:M0/default", switches = { TAU_T = "beta0_star" } },
+  { name = "chiw-shat", mesh = "M0", start = "case:M0/default", switches = { CHI_W_TENSOR = "Shat" } },
+  { name = "prt-const", mesh = "M0", start = "case:M0/default", switches = { PRT_MODEL = "constant" } },
+  { name = "sct-const", mesh = "M0", start = "case:M0/default", switches = { SCT_MODEL = "constant" } },
+  { name = "rate-reg-damp", mesh = "M0", start = "case:M0/default", switches = { RATE_REG = "damp" } },
+  { name = "tke-off", mesh = "M0", start = "case:M0/default", switches = { TKE_IN_STRESS = "off" } },
+  { name = "wf-log", mesh = "M0", start = "case:M0/default", switches = { WF_FORM = "log" } },
+  { name = "fbeta-off", mesh = "M0", start = "case:M0/default", switches = { F_BETA = "off" } },
+]

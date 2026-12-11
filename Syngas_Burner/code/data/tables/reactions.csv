@@ -1,0 +1,7 @@
+# The reference's two global irreversible reactions in its integer form (guide sec. 4.5): 2 CO + O2 -> 2 CO2 and
+# 2 H2 + O2 -> 2 H2O. Stoichiometric coefficients nu_ij (negative: reactant); product = the single product of the reaction
+# (the EDM product term); fuel = the fuel reactant. Status: reference setting (reference doc pp. 19-20; dmodel.xml rch1, rch2;
+# docs/reference_model_settings.md). Added by the Stage-0 build (finding F0-3) so that no stoichiometric integer is typed into src/.
+reaction,CO,O2,CO2,H2,H2O,N2,fuel,product
+1,-2,-1,2,0,0,0,CO,CO2
+2,0,-1,0,-2,2,0,H2,H2O

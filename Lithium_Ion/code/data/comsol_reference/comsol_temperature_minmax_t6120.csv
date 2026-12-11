@@ -1,0 +1,7 @@
+# COMSOL 'Maximum and Minimum Values' table (mm1), decoded from tabledata2.mphbin
+# Max/Min Volume of T in plot group pg23 (Temperature), evaluated at t = 6120 s
+# cross-check: pg23/vol1 rangedatamin/max in dmodel.xml = 28.341895 / 30.422274 degC
+# status: COMSOL model output (verification reference, not measured data)
+kind,x_m,y_m,z_m,T_degC
+min,0.0040000000000000036,0.004749999999999993,0.198,28.341895247802995
+max,0.08749999999999997,0.013811999999999996,0.1648499999999999,30.42227358948361

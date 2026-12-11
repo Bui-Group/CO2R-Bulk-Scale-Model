@@ -1,0 +1,192 @@
+# Gate acceptance thresholds, transcribed from SYNGAS_JET_FLAME_IMPLEMENTATION_GUIDE.md (tag guide-v1.0) by the Stage-0
+# build (guide §8.1: the gates' thresholds are not model inputs; they are typed here, in one place, and read by the drivers
+# and the tests). Comments give the guide section. Values the guide marks "reported" have no threshold here. Numerical
+# settings of the solver (tolerances, guards, CFL, smoothing) are rows of data/parameters.csv, not repeated here.
+
+# ---------------------------------------------------------------------------------------------------------------- Stage 0
+[G0_1]                      # §14.2: every row of data/derived_quantities.csv recomputed in Julia
+rel_tol = 1e-9
+abs_tol = 1e-10             # in the row's unit, for rows whose value is below abs_below (zero by construction)
+abs_below = 1e-6
+bs_grid_n = 2000            # the Burke–Schumann maximum on the grid Z_k = k/2000, k = 1 … 1999
+
+[G0_2]                      # §14.2, §5.6, §11.10 step 2: NASA with R_NASA
+ad_rel_tol = 1e-10          # AD of h equals c_p
+ad_test_T = [300.0, 999.9, 1000.1, 2500.0]          # §5.6 (the tests add a grid over the whole range)
+dHf_rel_tol = 1e-8          # H°(298.15) = Δ_fH° for CO, CO2, H2O
+dHf_rel_species = ["CO", "CO2", "H2O"]
+dHf_abs_tol_Jmol = 1e-3     # for O2, H2, N2 (zero by definition)
+dHf_abs_species = ["O2", "H2", "N2"]
+jump_rel_expected = 1e-6    # the 1000 K jumps: reported; "≤ 10⁻⁶ relative expected"
+
+[G0_3]                      # §14.2, §5.2: the reference's Tables 1–2 against NASA
+n_species = 6               # read back exactly; differences reported, not gated
+T_ad_row = "T_ad_Zst_ref"   # T_ad(Z_st) with PROPS_CP = :nasa against this derived row, to G0_1.rel_tol; :comsol_ratio reported
+
+[G0_4]                      # §14.2, §4.6: Bilger's Z
+tol = 1e-12                 # Z(fuel) = 1, Z(coflow) = 0, Z_st against the derived rows
+Z_st_ref_row = "Z_st_ref"
+Z_st_air_row = "Z_st_air"
+Z_st_ref_shown = "0.27476"
+Z_st_air_shown = "0.29595"
+TNF_Z_st_table2_shown = "0.2929"   # from the TNF Table 2 element fractions with our atomic weights: reported against 0.295
+
+[G0_5]                      # §14.2, §4.6: Burke–Schumann
+tol = 1e-12                 # element fractions linear in Z; O2 = 0 at Z_st
+T_ad_ref_shown = "2242.0"
+T_ad_air_shown = "2365.1"
+
+[G0_6]                      # §14.2, §9.1: mesh
+volume_rel_tol = 1e-12      # "to round-off" (pairwise sums; the bound used here, F0-6)
+fluid_cells = { M0 = 12800, M0x2 = 51200, M1 = 41856, M0x4 = 204800, T12x16 = 180 }
+yplus_shown = { M0 = "9.2", M0x2 = "4.6" }      # wall-cell y_P+ of the §9.1 table, against rows wall_cell_yplus_*
+
+[G0_7]                      # §14.2: expected magnitudes of DOMAIN_BRIEF §8, each to the digits shown (derived)
+shown = [
+  ["fuel molar mass (g/mol)", "M_fuel", "20.21"],
+  ["fuel density (kg/m3)", "rho_fuel_292K", "0.8436"],
+  ["fuel Y_CO", "Y_fuel_CO", "0.554"],
+  ["fuel Y_H2", "Y_fuel_H2", "0.030"],
+  ["fuel Y_N2", "Y_fuel_N2", "0.416"],
+  ["coflow density (kg/m3)", "rho_coflow_ref", "1.2004"],
+  ["stoichiometric O2 s (kg/kg fuel)", "s_O2", "0.554"],
+  ["jet volume flow (m3/s)", "Q_jet", "1.2521e-3"],
+  ["jet mass flow (kg/s)", "mdot_jet", "1.0562e-3"],
+  ["Re (mu = 1e-5 Pa s)", "Re_jet_mu_const", "29363"],
+  ["Re (TNF nu)", "Re_jet_TNF", "16711"],
+  ["LHV x mdot (kW)", "Q_release_complete_kW", "9.706"],
+  ["coflow mass flow (kg/s)", "mdot_coflow_inlet", "0.1384"],
+  ["Blasius f", "f_Blasius_mu_const", "0.0241"],
+]
+
+[G0_8]                      # §14.2: the flame A data read back (row counts; values against the TNF originals)
+rows = { favre_centerline = 12, favre_radial_d20 = 17, favre_radial_d30 = 23, favre_radial_d40 = 19, favre_radial_d50 = 14, favre_radial_d60 = 11, ldv_d00 = 22, ldv_d10 = 34, ldv_d20 = 21, ldv_d30 = 31, ldv_d40 = 35, ldv_d50 = 42, ldv_d60 = 47, ldv_axial = 7 }
+
+# ---------------------------------------------------------------------------------------------------------------- Stage 1
+[G1_1]                      # §14.3: momentum budget G R²/2 = R τ_w
+rel_tol = 1e-10
+[G1_2]                      # bulk flow (the G row's residual)
+rel_tol = 1e-10
+[G1_3]                      # MMS observed order
+order = 2.0
+order_tol = 0.1
+[G1_5w]                     # wall functions: Γ_pen default → 10 × default changes f by ≤ 0.1 % (1e4 → 1e5 μ since the Stage-1 gate)
+f_rel_change = 1e-3
+[G1_5]                      # :integrate only (deferred): y+ of the first cell centre ≤ 1; C_w 10 → 20 changes f ≤ 0.1 %
+yplus_max = 1.0
+f_rel_change = 1e-3
+[G1_6]                      # expected magnitudes (a miss is investigated as a bug first)
+f_blasius_rel = 0.07        # f within ±7 % of Blasius (row f_Blasius_mu_const)
+Uc_over_Ub = [1.15, 1.30]
+B_log_range = [4.5, 6.0]    # u+ = (1/0.41) ln y+ + B for 30 ≤ y+ ≤ 0.2 R+
+yplus_fit_lo = 30.0
+yplus_fit_hi_over_Rplus = 0.2
+[G1_8]                      # verification V0: our M0x2 centerline u against refine2/fuel_inlet.txt
+E_refdisc_u = 2.0           # m/s
+E_refiter_rel = 1e-3        # converged export
+E_props = 0.0
+[G1_9]
+newton_final_max_iter = 4
+[wallfunction_unit]         # §14.3 task 2: :blended tends to the log-layer values for y+ ≥ 100 and to ω_vis for y+ ≤ 1
+rel_tol = 0.01
+yplus_log = 100.0
+yplus_vis = 1.0
+k_small = 1e-10             # AD finite at u_par = 0 and k = 1e-10 m²/s²
+
+# ---------------------------------------------------------------------------------------------------------------- Stage 2
+[G2_1]                      # exact identities (a), (b), (d) of §9.8
+rel_tol = 1e-12
+[G2_2]                      # MMS L2 orders
+scalar_upwind1 = [0.9, 1.1]
+scalar_vanalbada_min = 1.8
+uv_min = 1.8
+p_min = 1.0
+[G2_3]                      # colored sparse AD equals dense AD (12 × 16 mesh), column by column; pattern at three states
+n_states = 3
+[G2_4]                      # balances at every cached state
+mass_element_rel = 1e-10
+momentum_z_rel = 1e-10
+[G2_5]                      # pipe reproduces Stage 1 at z = L_p/2
+rel_tol = 1e-3
+[G2_7]                      # smoothing and wall gates
+key_output_rel_change = 2.5e-3
+[G2_8]                      # outlet backflow ∫ min(ṁ_H, 0) relative to the outflow
+backflow_rel = 1e-6
+[G2_9]                      # positivity; no Jacobian column with max |entry| below this
+min_column_max = 1e-300
+y_min_roundoff = -1.0e-12   # SPECIES_VAR = :y (F2-8): a converged Y_i below this is negative beyond round-off and fails
+[G2_10]                     # verification V4, V5, V9–V11 (cold), for z_exp ≥ 20 D
+z_exp_min_D = 20.0
+E_refdisc_u = 2.0
+E_refdisc_Y = 0.01
+E_refiter_rel_stalled_cold = 7e-3
+E_refiter_rel_stalled_cold_coarse = 6e-3   # simplified_cold_unconverged (the reference's mesh counts): stalled at 0.005–0.006; reported, not gated (§14.4 task 10)
+E_refiter_rel_converged = 1e-3
+[G2_12]                     # lip recirculation exists: u_min,lip < 0 in ours (M0, M0x2) and in the reference
+u_min_lip_below = 0.0
+[ad_spot]                   # §9.4: 50 random columns (h and the tolerance are rows fd_spot_h, fd_spot_tol)
+n_columns = 50
+
+# ---------------------------------------------------------------------------------------------------------------- Stage 3
+[G3_2]
+mass_element_rel = 1e-10
+[G3_5]                      # n = 32 → 64 changes the key outputs ≤ 0.25 %
+key_output_rel_change = 2.5e-3
+
+# ---------------------------------------------------------------------------------------------------------------- Stage 4
+[G4_1]
+identity_c_rel = 1e-12
+energy_solve_reactions_off_rel = 1e-12   # every other unknown within 1e-12 relative of Stage 2
+[G4_2]
+mass_element_rel = 1e-10
+enthalpy_rel = 1e-10
+reuse_relres = 1e-9         # F5b-1: a cached state is reused under changed code or data only if every row group's relative residual
+                            # under the current code is within this. Raised from 1e-10 (F5b-5, 2026-11-02 23:45): the guide-weight
+                            # polish leaves converged M0x2 states at 1.2-1.7e-10, and G4.2 itself accepts up to its REL_RES_TOL
+                            # (5.2e-10 for lY_H2 on M0x2); a state that does not solve the equations sits orders above 1e-9
+[G4_4]                      # Q_f/(ṁ_jet LHV)
+ratio_range = [0.99, 1.02]
+[G4_5]
+key_output_rel_change = 2.5e-3
+[G4_6]
+T_below_T0 = 0.1            # K
+T_above_Tad = 30.0          # K
+backflow_rel = 1e-6
+[G4_7]                      # verification against simplified_unconverged
+E_refdisc_T = 40.0          # K
+E_refdisc_u = 2.0           # m/s
+E_refdisc_Y = 0.01
+E_refdisc_zpeak_D = 2.0
+E_refiter_rel_stalled_burning = 2e-3
+E_refiter_rel_converged = 1e-3
+
+# ---------------------------------------------------------------------------------------------------------------- branch
+[B1]                        # attached: z_b within 0.5 D of the exit; the Y_CO2 maximum on z = L_p + 0.25 D in [R − t_w, R + 2 t_w]
+z_b_max_D = 0.5
+line_z_above_exit_D = 0.25
+r_window_tw = [-1.0, 2.0]   # r ∈ [R + a t_w, R + b t_w]
+[B2]                        # burning: CO + H2 leaving ≤ 0.1 % of the jet's supply plus all of the seeds' CO + H2
+jet_fraction = 1e-3
+total_kg_s = 3.4e-6
+[B3]
+identity_rel = 1e-10
+ratio_range = [0.99, 1.02]
+[B4]
+T_max_min = 1900.0
+T_above_Tad = 30.0
+L_f_D = [30.0, 100.0]
+
+# ---------------------------------------------------------------------------------------------------- key outputs, budget
+[key_outputs]               # §15.4 definitions
+lip_window_D = 2.0          # L_p < z ≤ L_p + 2 D
+half_width_fraction = 0.5   # r_½: u − U_cf = ½ (u_axis − U_cf)
+entrainment_edge_fraction = 0.01
+flame_base_fraction = 0.01  # z_b: R′(z) ≥ 0.01 max R′
+jet_fit_z_exp_D = [30.0, 100.0]   # V9, V10 least-squares range
+
+[budget]                    # §19.5, §15.4
+richardson_r_min = 1.90     # smallest local ratio of M0 → M0x2
+richardson_p_budget = 1.0   # E_ours uses p = 1 (the p = 2 value is reported)
+richardson_p_reported = 2.0
+inconclusive_factor = 2.0   # a fail within budget + 2 E_refiter of a stalled reference: "inconclusive" (stays a fail)
+pre_paper_rel = 2.5e-3      # O-28

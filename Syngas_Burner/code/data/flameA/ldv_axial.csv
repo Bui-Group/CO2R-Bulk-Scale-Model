@@ -1,0 +1,23 @@
+# Source: TNF workshop archive SANDchnAY.zip / SANDchnAV.zip (https://tnfworkshop.org/data-archives/simplejet/sandchn/),
+# documented in SANDchnDoc11.pdf (Barlow, Fiechtner, Carter, Flury, Release 1.1, 2002). Downloaded 2026-10-31.
+# File seq14ax.dat: ETH Zurich 3-component LDV (Flury 1998), Reynolds (unweighted) means, rms (m/s) and Reynolds stresses (m2/s2).
+# Coordinates in mm: z axial from the nozzle exit, x the radial traverse direction (signed). Original header:
+#   Date         : 15-Jul-1997  M.Flury ETHZ CH
+#   Data File    : seq14ax.dat
+#   Raw File     : none
+#   Fuel         : 40/30/30 CO/H2/N2
+#   Re           : 16700
+#   Nozzle D [mm]: 4.58
+#   Vo.flux[m3/s]: 0.00125209
+#   Seeding in   : coflow & fuel
+#   Hight [mm]   : 0
+#   Hight [D]    : 0
+#   Comment      : shannon This file constructed from centerline data in radial profile.
+i,x,y,z,ux,rmsux,uy,rmsuy,uz,rmsuz,uxuz,uzuy,uxuy,r_over_D,z_over_D
+18,0.03,0.00,0.00,-0.355,2.212,0.368,2.083,104.884,5.896,-0.193,0.001,-0.006,0.0066,0.0000
+24,0.40,0.00,45.80,0.251,5.293,-0.082,5.881,90.792,8.047,3.652,-1.291,-0.010,0.0873,10.0000
+17,-0.40,0.00,91.60,-0.478,7.884,0.103,7.854,75.666,10.361,-0.732,1.650,-0.155,-0.0873,20.0000
+22,-0.60,0.00,137.40,-0.297,7.667,0.656,7.371,56.959,10.470,-1.758,3.277,0.153,-0.1310,30.0000
+24,-0.15,0.00,183.20,-0.245,6.597,0.429,6.391,40.600,8.764,1.579,1.806,-0.332,-0.0328,40.0000
+26,-1.00,0.00,229.00,-0.204,5.445,0.362,5.320,30.472,7.202,-1.629,1.613,0.048,-0.2183,50.0000
+28,-1.00,0.00,274.80,-0.250,4.251,0.167,4.233,21.959,5.495,-0.753,0.717,-0.207,-0.2183,60.0000

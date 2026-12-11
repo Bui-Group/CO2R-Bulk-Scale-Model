@@ -1,0 +1,272 @@
+// Re-solve the COMSOL Application Library model round_jet_burner (6.3) and export reference data.
+// Compile with `comsolcompile RjbRun.java`; run with `comsolbatch -inputfile RjbRun.class`.
+// This is a template: make_variant.py writes RjbRun_<variant>.java with the variant and the run folder filled in
+// (COMSOL's security preferences block environment variables in compiled classes). In the run folder:
+//   models/round_jet_burner_lib63.mph   copy of the library .mph (never the original)
+//   models/rjb_<variant>_solved.mph     the solved model this writes
+//   exports/<variant>/                  the exported text files
+// The model's own settings are not changed except by the variant named.
+
+import com.comsol.model.*;
+import com.comsol.model.util.*;
+
+public class @CLASS@ {
+  static final String VARIANT = "@VARIANT@", BASE = "@BASE@";
+  static final double Di = 4.58e-3, Pth = 0.88e-3, Pl = 10 * Di, GeomW = 50 * Di, GeomH = Pl + 120 * Di;
+
+  // Every exported file has the coordinates (r, z) first, then these
+  static final String[] FIELDS = {"u", "w", "p", "k", "om", "T", "wCO", "wO2", "wCO2", "wH2", "wH2O", "wN2",
+      "spf.rho", "spf.muT", "chem.r_1", "chem.r_2"};
+  // Fallback if a derived variable is undefined in a variant
+  static final String[] BASIC = {"u", "w", "p", "k", "om", "T", "wCO", "wO2", "wCO2", "wH2", "wH2O", "wN2"};
+
+  public static void main(String[] args) { run(); }
+
+  public static Model run() {
+    try { return solve(); } catch (java.io.IOException e) { throw new RuntimeException(e); }
+  }
+
+  static Model solve() throws java.io.IOException {
+    // <variant>_unconverged: export what a failed run saved (COMSOL writes scripts/RjbRun_<variant>_rjb.mph), no solve
+    boolean exportOnly = VARIANT.endsWith("_unconverged");
+    String variant = VARIANT.replace("_unconverged", "");
+    String in = exportOnly ? BASE + "/scripts/RjbRun_" + variant + "_rjb.mph" : BASE + "/models/round_jet_burner_lib63.mph";
+    String out = BASE + "/models/rjb_" + VARIANT + "_solved.mph", exp = BASE + "/exports/" + VARIANT;
+    Model m = ModelUtil.load("rjb", in);
+    log("loaded " + in + ", variant " + VARIANT);
+    if (VARIANT.equals("simplified_fc")) {
+      // The segregated solve of `simplified` stalled in the turbulence group at a 2e-3 error estimate after its
+      // pseudo-time ramp ended. Finish it with Newton on all fields at once, starting from that state.
+      m = ModelUtil.load("rjbfc", BASE + "/scripts/RjbRun_simplified_rjb.mph");
+      log("loaded the stalled simplified state");
+      m.sol("sol1").feature("v1").set("initmethod", "sol");
+      m.sol("sol1").feature("v1").set("initsol", "sol1");
+      m.sol("sol1").feature("s1").feature("dDef").set("linsolver", "pardiso");
+      m.sol("sol1").feature("s1").create("fc1", "FullyCoupled");
+      m.sol("sol1").feature("s1").feature("fc1").set("linsolver", "dDef");
+      m.sol("sol1").feature("s1").feature("fc1").set("maxiter", 100);
+      m.sol("sol1").feature("s1").feature("se1").active(false);
+      long t0 = System.currentTimeMillis();
+      m.sol("sol1").runAll();
+      log(String.format("SOLVE_WALL_TIME_S %.1f", (System.currentTimeMillis() - t0) / 1000.0));
+      stats(m);
+      m.save(out);
+      log("saved " + out);
+    } else if (!exportOnly) {
+      applyVariant(m, variant);
+      long t0 = System.currentTimeMillis();
+      m.study("std1").run();
+      log(String.format("SOLVE_WALL_TIME_S %.1f", (System.currentTimeMillis() - t0) / 1000.0));
+      stats(m);
+      m.save(out);
+      log("saved " + out);
+    }
+    exportAll(m, exp);
+    return m;
+  }
+
+  // A variant is a combination of options joined by "_": simplified (DOMAIN_BRIEF.md 4.2), noslip (with simplified:
+  // the lateral wall left no-slip), cold (eddy-dissipation A = 0), refine2 (twice the elements on every distribution).
+  // "original" alone is the library model as published.
+  static int meshFactor = 1;
+
+  // (2026-11-20, the solve-time comparison) rerun: no change (a re-solve into its own folders, alone on the machine);
+  // tight: the stationary solver's relative tolerance 1e-6 instead of 1e-3 and at most 3000 segregated iterations instead of
+  // 300 (the segregated steps' own tolerances follow stol through their tolerance factors)
+  static void applyVariant(Model m, String v) {
+    java.util.List<String> t = java.util.Arrays.asList(v.split("_"));
+    for (String o : t)
+      if (!java.util.Arrays.asList("original", "simplified", "noslip", "cold", "refine2", "rerun", "tight").contains(o))
+        throw new RuntimeException("unknown variant option " + o);
+    if (t.contains("tight")) {
+      m.sol("sol1").feature("s1").set("stol", "1e-6");
+      m.sol("sol1").feature("s1").feature("se1").set("maxsegiter", "3000");
+      log("tight: stol " + m.sol("sol1").feature("s1").getString("stol") + ", maxsegiter "
+          + m.sol("sol1").feature("s1").feature("se1").getString("maxsegiter"));
+    }
+    meshFactor = t.contains("refine2") ? 2 : 1;
+    if (t.contains("simplified")) simplify(m, !t.contains("noslip"));
+    else if (meshFactor > 1)
+      for (int i = 1; i <= 6; i++) {
+        String tag = "dis" + i;
+        int n = m.component("comp1").mesh("mesh1").feature("map1").feature(tag).getInt("elemcount");
+        m.component("comp1").mesh("mesh1").feature("map1").feature(tag).set("elemcount", meshFactor * n);
+        log(tag + " elemcount " + n + " -> " + meshFactor * n);
+      }
+    if (t.contains("cold")) {   // A = 0: no reaction, no heat release; mixing only, T stays at T0
+      // (deactivating the reactions instead breaks the chemistry interface's species matching)
+      m.component("comp1").physics("chem").feature("rch1").set("alphaED", "0");
+      m.component("comp1").physics("chem").feature("rch2").set("alphaED", "0");
+    }
+  }
+
+  // DOMAIN_BRIEF.md 4.2: rectangular domain [0, GeomW] x [0, GeomH], pipe wall without chamfers, slip wall at
+  // r = GeomW, coflow inlet only at z = 0. The guide lines of the mapped mesh become real interior boundaries
+  // (five four-sided domains), and every selection is reassigned by coordinates, because the edit renumbers the
+  // boundaries. Mesh: the reference's counts and gradings, read from its nodes (README).
+  static void simplify(Model m, boolean slipLateral) {
+    String G = "geom1";
+    m.component("comp1").geom(G).feature("pol1").active(false);
+    m.component("comp1").geom(G).feature("uni1").active(false);
+    m.component("comp1").geom(G).feature("cha1").active(false);
+    m.component("comp1").geom(G).feature("dif1").selection("input").set("r1");
+    m.component("comp1").geom(G).feature("dif1").selection("input2").set("r2");
+    setLine(m, "ls1", "0", "Pl", "Di/2", "Pl");
+    setLine(m, "ls2", "Di/2+Pth", "Pl", "GeomW", "Pl");
+    setLine(m, "ls3", "Di/2", "Pl", "Di/2+(GeomH-Pl)*tan(pi/180)", "GeomH");
+    setLine(m, "ls4", "Di/2+Pth", "Pl", "Di/2+Pth+(GeomH-Pl)*tan(5*pi/180)", "GeomH");
+    m.component("comp1").geom(G).feature("mce1").active(false);
+    m.component("comp1").geom(G).feature("cme1").active(false);
+    m.component("comp1").geom(G).run();
+    log("simplified geometry built");
+
+    double e = 1e-7, r3 = Di / 2 + (GeomH - Pl) * Math.tan(Math.PI / 180), r4 = Di / 2 + Pth + (GeomH - Pl) * Math.tan(5 * Math.PI / 180);
+    box(m, "bx_fuel", -e, Di / 2 + e, -e, e, "inside");
+    box(m, "bx_cfin", Di / 2 + Pth - e, GeomW + e, -e, e, "inside");
+    box(m, "bx_out", -e, GeomW + e, GeomH - e, GeomH + e, "inside");
+    box(m, "bx_lat", GeomW - e, GeomW + e, -e, GeomH + e, "inside");
+    box(m, "bx_pipeax", -e, e, -e, Pl + e, "inside");                       // axis below the pipe exit
+    box(m, "bx_pipein", Di / 2 - e, Di / 2 + e, -e, Pl + e, "inside");      // pipe inner face
+    box(m, "bx_pipeout", Di / 2 + Pth - e, Di / 2 + Pth + e, -e, Pl + e, "inside");
+    box(m, "bx_latlow", GeomW - e, GeomW + e, -e, Pl + e, "inside");
+    box(m, "bx_axup", -e, e, Pl - e, GeomH + e, "inside");                  // axis above the pipe exit
+    box(m, "bx_guides", Di / 2 - e, r3, Pl + 1e-6, GeomH - 1e-6, "intersects");   // the 1 and 5 degree lines
+    box(m, "bx_latup", GeomW - e, GeomW + e, Pl - e, GeomH + e, "inside");
+    box(m, "bx_lip", Di / 2 - e, Di / 2 + Pth + e, Pl - e, Pl + e, "inside");
+    box(m, "bx_outcore", -e, r3 + e, GeomH - e, GeomH + e, "inside");
+    box(m, "bx_outwake", r3 - e, r4 + e, GeomH - e, GeomH + e, "inside");
+    box(m, "bx_outouter", r4 - e, GeomW + e, GeomH - e, GeomH + e, "inside");
+    m.component("comp1").selection().create("bx_inlets", "Union");
+    m.component("comp1").selection("bx_inlets").set("entitydim", 1);
+    m.component("comp1").selection("bx_inlets").set("input", new String[]{"bx_fuel", "bx_cfin"});
+    m.component("comp1").selection().create("bx_ax_pipe_faces", "Union");
+    m.component("comp1").selection("bx_ax_pipe_faces").set("entitydim", 1);
+    m.component("comp1").selection("bx_ax_pipe_faces").set("input", new String[]{"bx_pipeax", "bx_pipein", "bx_pipeout", "bx_latlow"});
+    m.component("comp1").selection().create("bx_axial_down", "Union");
+    m.component("comp1").selection("bx_axial_down").set("entitydim", 1);
+    m.component("comp1").selection("bx_axial_down").set("input", new String[]{"bx_axup", "bx_guides", "bx_latup"});
+    String[] all = {"bx_fuel", "bx_cfin", "bx_out", "bx_lat", "bx_inlets", "bx_ax_pipe_faces", "bx_axial_down", "bx_lip", "bx_outcore", "bx_outwake", "bx_outouter"};
+    for (String t : all) log("selection " + t + ": " + m.component("comp1").selection(t).entities(1).length + " edges");
+
+    m.component("comp1").physics("spf").feature("inl1").selection().named("bx_fuel");
+    m.component("comp1").physics("spf").feature("inl2").selection().named("bx_cfin");
+    m.component("comp1").physics("spf").feature("out1").selection().named("bx_out");
+    if (slipLateral) {
+      m.component("comp1").physics("spf").create("wallslip", "WallBC", 1);
+      m.component("comp1").physics("spf").feature("wallslip").selection().named("bx_lat");
+      m.component("comp1").physics("spf").feature("wallslip").set("BoundaryCondition", "Slip");
+    }
+    m.component("comp1").physics("tcs").feature("in1").selection().named("bx_fuel");
+    m.component("comp1").physics("tcs").feature("in2").selection().named("bx_cfin");
+    m.component("comp1").physics("tcs").feature("out1").selection().named("bx_out");
+    m.component("comp1").physics("tcs").feature("reac1").selection().all();
+    m.component("comp1").physics("ht").feature("ifl1").selection().named("bx_inlets");
+    m.component("comp1").physics("ht").feature("ofl1").selection().named("bx_out");
+
+    for (int i = 1; i <= 6; i++) m.component("comp1").mesh("mesh1").feature("map1").feature("dis" + i).active(false);
+    dist(m, "sd1", "bx_fuel", 20, 4, false);            // pipe radial: fine at the wall
+    dist(m, "sd2", "bx_cfin", 20, 400, true);           // coflow radial: fine at the pipe
+    dist(m, "sd3", "bx_ax_pipe_faces", 20, 200, true);  // pipe axial: fine at the exit
+    dist(m, "sd4", "bx_axial_down", 200, 250, false);   // downstream axial: fine at the exit
+    dist(m, "sd5", "bx_lip", 20, 1, false);             // across the lip, uniform
+    dist(m, "sd6", "bx_outcore", 20, 4, false);         // outlet over the core: fine at the axis
+    dist(m, "sd7", "bx_outwake", 20, 4, false);         // outlet over the wake: fine at its inner end
+    dist(m, "sd8", "bx_outouter", 20, 8, false);        // outlet outside: fine at its inner end
+    m.component("comp1").mesh("mesh1").run();
+    log("simplified mesh built");
+  }
+
+  static void setLine(Model m, String tag, String r0, String z0, String r1, String z1) {
+    m.component("comp1").geom("geom1").feature(tag).set("coord1", new String[]{r0, z0});
+    m.component("comp1").geom("geom1").feature(tag).set("coord2", new String[]{r1, z1});
+  }
+
+  static void box(Model m, String tag, double rmin, double rmax, double zmin, double zmax, String cond) {
+    m.component("comp1").selection().create(tag, "Box");
+    m.component("comp1").selection(tag).set("entitydim", 1);
+    m.component("comp1").selection(tag).set("xmin", rmin);
+    m.component("comp1").selection(tag).set("xmax", rmax);
+    m.component("comp1").selection(tag).set("ymin", zmin);
+    m.component("comp1").selection(tag).set("ymax", zmax);
+    m.component("comp1").selection(tag).set("condition", cond);
+  }
+
+  static void dist(Model m, String tag, String sel, int n, double ratio, boolean reverse) {
+    m.component("comp1").mesh("mesh1").feature("map1").create(tag, "Distribution");
+    m.component("comp1").mesh("mesh1").feature("map1").feature(tag).selection().named(sel);
+    m.component("comp1").mesh("mesh1").feature("map1").feature(tag).set("type", "predefined");
+    m.component("comp1").mesh("mesh1").feature("map1").feature(tag).set("elemcount", meshFactor * n);
+    m.component("comp1").mesh("mesh1").feature("map1").feature(tag).set("elemratio", ratio);
+    m.component("comp1").mesh("mesh1").feature("map1").feature(tag).set("growthrate", "exponential");
+    m.component("comp1").mesh("mesh1").feature("map1").feature(tag).set("reverse", reverse);
+  }
+
+  static void stats(Model m) {
+    try { log("MESH_ELEMENTS " + m.component("comp1").mesh("mesh1").getNumElem()); }
+    catch (Exception e) { log("mesh element count failed: " + e); }
+    try { log("DEGREES_OF_FREEDOM " + m.sol("sol1").getU().length); }
+    catch (Exception e) { log("dof count failed: " + e); }
+    try {
+      m.result().numerical().create("qint", "IntSurface");
+      m.result().numerical("qint").selection().all();        // a new evaluation starts with nothing selected
+      m.result().numerical("qint").set("intvolume", true);   // revolve: integral over the 3D volume
+      m.result().numerical("qint").set("expr", new String[]{"-(chem.r_1*chem.H_1+chem.r_2*chem.H_2)"});
+      log("HEAT_RELEASE_W " + m.result().numerical("qint").getReal()[0][0]);
+    } catch (Exception e) { log("heat release integral failed: " + e); }
+    try {
+      m.component("comp1").selection().create("box_pipe_in", "Box");
+      m.component("comp1").selection("box_pipe_in").set("entitydim", 1);
+      m.component("comp1").selection("box_pipe_in").set("xmin", Di / 2 - 1e-7);
+      m.component("comp1").selection("box_pipe_in").set("xmax", Di / 2 + 1e-7);
+      m.component("comp1").selection("box_pipe_in").set("ymin", -1e-6);
+      m.component("comp1").selection("box_pipe_in").set("ymax", Pl + 1e-7);
+      m.component("comp1").selection("box_pipe_in").set("condition", "inside");
+      log("pipe inner wall edges selected: " + m.component("comp1").selection("box_pipe_in").entities(1).length);
+      m.result().numerical().create("yp", "MaxLine");
+      m.result().numerical("yp").selection().named("box_pipe_in");
+      m.result().numerical("yp").set("expr", new String[]{"spf.Delta_wPlus"});
+      log("MAX_DELTA_W_PLUS_PIPE_INNER_WALL " + m.result().numerical("yp").getReal()[0][0]);
+    } catch (Exception e) { log("wall resolution failed: " + e); }
+  }
+
+  static void exportAll(Model m, String dir) {
+    line(m, "axis", 0, 0, 0, GeomH, dir + "/axis.txt");
+    int[] nd = {0, 5, 10, 20, 30, 40, 50, 60, 75, 100};   // z = Pl + n Di; n = 0 is the pipe exit
+    for (int n : nd) line(m, "rad" + n, 0, Pl + n * Di + 1e-7, GeomW, Pl + n * Di + 1e-7, dir + "/radial_" + n + "D.txt");
+    line(m, "fuelin", 0, 1e-7, Di / 2, 1e-7, dir + "/fuel_inlet.txt");
+    line(m, "cfin", Di / 2 + Pth, 1e-7, GeomW, 1e-7, dir + "/coflow_inlet.txt");
+    double rTop = VARIANT.startsWith("simplified") ? GeomW : 1.5 * GeomW;
+    line(m, "outlet", 0, GeomH - 1e-7, rTop - 1e-6, GeomH - 1e-7, dir + "/outlet.txt");
+    line(m, "side", GeomW - 1e-6, 0, rTop - 1e-6, GeomH, dir + "/outer_side.txt");
+    export(m, "e_field", "dset1", dir + "/field_nodes.txt");
+  }
+
+  static void line(Model m, String tag, double r0, double z0, double r1, double z1, String file) {
+    try {
+      m.result().dataset().create(tag, "CutLine2D");
+      m.result().dataset(tag).set("data", "dset1");
+      m.result().dataset(tag).set("genpoints", new double[][]{{r0, z0}, {r1, z1}});
+      export(m, "e_" + tag, tag, file);
+    } catch (Exception e) { log("cut line " + tag + " failed: " + e); }
+  }
+
+  static void export(Model m, String tag, String dset, String file) {
+    m.result().export().create(tag, "Data");
+    m.result().export(tag).set("data", dset);
+    m.result().export(tag).set("filename", file);
+    try {
+      m.result().export(tag).set("expr", FIELDS);
+      m.result().export(tag).run();
+      log("exported " + file);
+    } catch (Exception e) {
+      log("full export failed for " + file + " (" + e + "); retrying with the basic fields");
+      try {
+        m.result().export(tag).set("expr", BASIC);
+        m.result().export(tag).run();
+        log("exported (basic) " + file);
+      } catch (Exception e2) { log("export failed " + file + ": " + e2); }
+    }
+  }
+
+  static void log(String s) { System.out.println("[" + VARIANT + " " + new java.util.Date() + "] " + s); }
+}

@@ -1,0 +1,48 @@
+# Second resume (02:15): from pseudo-step 12 (run s4_all_m0x2r_20261102-0105, accepted at CFL 127), with F2-6 adjusted (on a
+# rejection the per-cell factors also come from the Newton correction at the rejected iterate); that run rejected step 13 four
+# times at CFL 254 while the factors from u° stopped shrinking.
+# Stage 4 M0×2, the march from M0×2's own Stage-3 state resumed (run s4_all_m0x2_20261101-2211 stopped at 22:59 after two
+# rejections at CFL 254; the prolonged path, runs/stage4_m0x2p.toml, rejected its first step three times and was stopped at
+# 01:00): from its cached pseudo-step 11 at the CFL that step was accepted at (127), with F3-5 refined (an easy step forces
+# CFL growth only if the merit did not rise; the doubling 127 → 254 at step 11 came with μ rising 0.032 → 0.0375).
+# Stage 4 M0×2, the final production state only (Stage-2 gate, item 6): from its own Stage-3 state (§14.6 task 4) by the path
+# of M0 (F3-2: :upwind1 from the Stage-3 :upwind1 state with T from the adiabatic mixing enthalpy, CFL₀ 0.1, then the jump).
+# Stage 4 run file (guide §14.6): heat release and variable density, the full model (REACTIONS = :on, ENERGY = :solve; species
+# in ℓ = ln Y, T per cell). M0 first (Stage-2 gate, item 6). The guide's direct second-order march from the Stage-3 state with
+# T from the adiabatic mixing enthalpy (§7.3, CFL₀ 0.1; run s4_all_default_20261101-1844) rejected its seventh step after 40
+# iterations at CFL 12.6, while the first-order march from the Stage-3 :upwind1 state (F3-2, approved for Stage 4; run
+# s4_all_upwind1_20261101-1844) converged; so the production path is Stage 3's: :upwind1 first, then the jump to :vanalbada at
+# CFL₀ 10 with the θ_lim ladder as the automatic fallback (max_halvings 2 for the jump only). M0×2 is added once M0 is at the gate.
+stage = 4
+mesh  = "all"
+name  = "m0x2s"
+
+[switches]
+REACTIONS = "on"
+ENERGY = "solve"
+WALL_TREATMENT = "wallfunction"
+WF_FORM = "blended"
+# the path devices approved for Stage 4 at the Stage-3 gate (item 1): per-cell Δτ factors (F2-6), the k-growth cap relaxed with
+# the merit (F2-6b with F3-4), F2-4's trace map, F3-1's Y-equivalent species weights, F3-3's mass-flux merit, F3-5's CFL growth
+# on easy steps; max_iter_ptc 40 (F1-3) in [numerics]; the steady solve after a stagnated march (device 5); the polish in the
+# guide's weights (driver)
+LOCAL_DTAU = "factors"
+DTAU_SOURCE = "kgrowth_relax"
+TRACE_UPDATE = "log1p"
+SPECIES_NORM = "yequiv"
+MERIT_SCALE = "massflux"
+CFL_GROWTH = "easy"
+
+[numerics]
+max_iter_ptc = 40.0
+
+[stage4]
+coarse = "M0"
+fine = "M0x2"
+reuse_steady = true
+steady_after_stagnation = true
+cases = [
+  # resumed from its pseudo-step 11 (run s4_all_m0x2_20261101-2211, accepted at CFL 127) at that CFL, with F3-5 refined (no forced growth when μ rose)
+  { name = "upwind1", mesh = "M0x2", start = "resume:resume/M0x2_upwind1_n00012.bin", switches = { CONVECTION = "upwind1" } },
+  { name = "default", mesh = "M0x2", start = "case:M0x2/upwind1", export_fields = true, numerics = { max_halvings = 2.0 } },
+]

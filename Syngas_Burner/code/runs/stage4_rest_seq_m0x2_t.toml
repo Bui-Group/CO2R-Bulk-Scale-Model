@@ -1,0 +1,52 @@
+# From rest to M0×2 in one run, through M0 (operator, 2026-11-23; O-35), the timing run of runs/stage4_rest_seq_m0x2_u.toml with
+# nothing reused: (1) M0 from rest by the sweeps (CFL at most 200, one Jacobian per sweep, Pardiso blocks) and the coupled
+# first-order march from the sweeps' CFL; (2) its state prolonged to M0×2 (§7.3 row 5), 10 sweeps there, the coupled first-order
+# march from CFL 1; (3) the second-order jump of the model of record on M0×2. Check: the states against M0x2/upwind1 and
+# M0x2/default.
+# First launch (s4_all_restseqM0x2t_20261123-2337): with Pardiso blocks on M0×2 too, sweeps 2–4 were accepted at CFL 13–22, where
+# UMFPACK's species block fails its linear residual (run s4_all_restseqM0x2u_20261123-2308, whose sweeps then ran at CFL 1.6–13 and
+# limited nothing by sweep 10); they limited 1,400 to 9,200 unknowns per sweep, and the coupled march from sweep 10 took 14
+# iterations for its first step and sat at CFL 0.3; stopped. Here the M0×2 leg as in run -2308: UMFPACK blocks, and no hand-over
+# while a sweep limits more than 0.1 % of the unknowns.
+# Second launch (-2359): the M0 leg 317.7 s (324.4 s in the first); on M0×2 the sweeps were again accepted at CFL 10–18 (the
+# species block's linear residual passes or fails by a hair there) and limited 1,700 to 13,000 unknowns per sweep; no hand-over
+# by sweep 19 (the new condition held it); stopped. Here the M0×2 sweeps start at CFL 1 and the CFL does not grow after a sweep
+# that limited more than 0.1 % of the unknowns; the M0 leg's state reused (reuse_steady) while this leg is settled.
+# Third launch (s4_all_restseqM0x2t_20261124-0011, the M0 leg reused): on M0×2 no unknown limited from sweep 2 on, hand-over at
+# sweep 10 (merit 0.021), the coupled first-order march 23 pseudo-steps without a rejection: 488.1 s the case, the jump 505.0 s
+# (21 pseudo-steps, 30 Newton iterations). This file as it stands: nothing reused.
+stage = 4
+mesh  = "all"
+name  = "restseqM0x2t"
+
+[switches]
+REACTIONS = "on"
+ENERGY = "solve"
+WALL_TREATMENT = "wallfunction"
+WF_FORM = "blended"
+LOCAL_DTAU = "factors"
+DTAU_SOURCE = "kgrowth_relax"
+TRACE_UPDATE = "log1p"
+SPECIES_NORM = "yequiv"
+MERIT_SCALE = "massflux"
+CFL_GROWTH = "easy"
+
+[numerics]
+max_iter_ptc = 40.0
+
+[ptc]
+seg_handover = 0.03
+seg_cfl_max = 200
+seg_jac = "sweep"
+seg_linear = "pardiso"
+
+[stage4]
+coarse = "M0"
+fine = "M0x2"
+reuse_steady = false
+steady_after_stagnation = true
+cases = [
+  { name = "seqt-m0", mesh = "M0", start = "coflow-k0", switches = { CONVECTION = "upwind1", PTC_STEP = "segregated" }, ptc = { seg_handover_cfl = 200 } },
+  { name = "seqt-x2", mesh = "M0x2", start = "prolong:M0/seqt-m0", switches = { CONVECTION = "upwind1", PTC_STEP = "segregated" }, cfl0 = 1.0, ptc = { seg_min_sweeps = 10, seg_linear = "umfpack", seg_handover_clip = 0.001, seg_growth_clip = 0.001 } },
+  { name = "seqt-x2-jump", mesh = "M0x2", start = "case:M0x2/seqt-x2", numerics = { max_halvings = 2.0 } },
+]

@@ -1,0 +1,38 @@
+# Hand-over test (operator, 2026-11-23; O-35): is a state of the segregated sweeps inside the basin of the coupled march of the
+# model of record? Run s4_all_restsegM0_20261121-1259 (PTC_STEP = :segregated from rest, `coflow-k0`) had the fuel at the outlet
+# by sweep 80 and a burning jet (8,400 cells above T₀ + 50 K), but its merit fell only from 0.16 (sweep 30) to 0.076 (sweep
+# 201), short of the hand-over at 1e-2, and the steady solve from sweep 201 stalled. Here the coupled first-order march (the
+# record's switches) starts from saved sweeps 60 and 200 at CFL 1.
+stage = 4
+mesh  = "all"
+name  = "handoverM0"
+
+[switches]
+REACTIONS = "on"
+ENERGY = "solve"
+WALL_TREATMENT = "wallfunction"
+WF_FORM = "blended"
+LOCAL_DTAU = "factors"
+DTAU_SOURCE = "kgrowth_relax"
+TRACE_UPDATE = "log1p"
+SPECIES_NORM = "yequiv"
+MERIT_SCALE = "massflux"
+CFL_GROWTH = "easy"
+
+[numerics]
+max_iter_ptc = 40.0
+
+[stage4]
+coarse = "M0"
+fine = "M0x2"
+reuse_steady = false
+steady_after_stagnation = true
+# 2026-11-23, first run (s4_all_handoverM0_20261123-1257): from sweeps 200 and 60 of run s4_all_restsegM0_20261121-1259 the
+# coupled march rejected its first step at every CFL from 1 to 0.008 on ln k in the outer shear layer near row 141 (mixing
+# lengths of 43 mm and more there). Second run: from sweep 143 of run s4_all_restsegM0_20261123-1458 (the sweeps with the
+# mixing-length limit and the CFL ceiling of 50: merit 0.026, the largest mixing length 5.9 mm, μ_T/μ ≤ 770), then the
+# second-order jump of the model of record from the converged state.
+cases = [
+  { name = "handover-143", mesh = "M0", start = "resume:M0/restseg-coflow-k0/ptc/n00143.bin@1.0", switches = { CONVECTION = "upwind1" } },
+  { name = "handover-143-jump", mesh = "M0", start = "case:M0/handover-143", numerics = { max_halvings = 2.0 } },
+]

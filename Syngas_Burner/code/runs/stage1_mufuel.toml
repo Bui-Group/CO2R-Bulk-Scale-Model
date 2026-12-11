@@ -1,0 +1,56 @@
+# Stage 5b: the Stage-1 run file of record with an M0 "mu-fuel" case added, to write the MU_MODEL = :fuel_value fuel-inlet
+# profiles of M0 and M0x2 (exports/inlet_profiles/<mesh>_fuel_value.csv) for the Stage-5b cases A and A2; the default
+# profiles it also writes must equal data/inlet_profiles/<mesh>.csv.
+# Stage 1 run file (guide §14.3): fully developed turbulent pipe flow in 1D on the jet blocks of M0, M0x2, M0x4, with wall
+# functions (the model, §29.3 R2). Each case is cached in output_stage1/<mesh>/<case name>/; the study's gate table, summary
+# and exports go to output_stage1/all/default/.
+stage = 1
+mesh  = "all"
+name  = "mufuel"
+
+[switches]
+WALL_TREATMENT = "wallfunction"
+WF_FORM = "blended"
+
+[stage1]
+cases = [
+  { name = "default", mesh = "M0" },
+  { name = "default", mesh = "M0x2" },
+  { name = "default", mesh = "M0x4" },
+  { name = "wf-log", mesh = "M0", switches = { WF_FORM = "log" } },
+  { name = "wf-log", mesh = "M0x2", switches = { WF_FORM = "log" } },
+  { name = "gpen-1e3", mesh = "M0", numerics = { gamma_pen = 1.0e3 } },      # the guide-v1.0 value (failed G1.5w; F1-5)
+  { name = "gpen-1e3", mesh = "M0x2", numerics = { gamma_pen = 1.0e3 } },
+  { name = "fbs-off", mesh = "M0", switches = { F_BETA_STAR = "off" } },
+  { name = "mu-fuel", mesh = "M0", switches = { MU_MODEL = "fuel_value" } },     # Stage 5b: the M0 fuel-viscosity inlet profile
+  { name = "mu-fuel", mesh = "M0x2", switches = { MU_MODEL = "fuel_value" } },
+  # path devices (numerics rows overridden; F1-3): the 80-cell march stagnates from CFL0 = 1, and its first pseudo-step needs
+  # more than 10 Newton iterations at any CFL (the wall cell's ω rises ~e^6 to its penalty target under the Δln ω ≤ 2 guard);
+  # M0 and M0x2 show that the converged state does not depend on the path
+  { name = "cfl0-100", mesh = "M0", numerics = { cfl0 = 100.0 } },
+  { name = "cfl0-100", mesh = "M0x2", numerics = { cfl0 = 100.0 } },
+  { name = "cfl0-100", mesh = "M0x4", numerics = { cfl0 = 100.0, max_iter_ptc = 40.0 } },
+  # G1.5w: the default Γ_pen (1e4 μ since the Stage-1 gate) against 1e5 μ
+  { name = "gpen-1e5", mesh = "M0", numerics = { gamma_pen = 1.0e5 } },
+  { name = "gpen-1e5", mesh = "M0x2", numerics = { gamma_pen = 1.0e5 } },
+  # DIAGNOSTIC only (F1-4): the harmonic face viscosity in the momentum flux instead of the guide's arithmetic mean
+  { name = "harmonic-shear", mesh = "M0", diagnostic = { shear_face_mean = "harmonic" } },
+  { name = "harmonic-shear", mesh = "M0x2", diagnostic = { shear_face_mean = "harmonic" } },
+  { name = "harmonic-shear", mesh = "M0x4", numerics = { cfl0 = 100.0, max_iter_ptc = 40.0 }, diagnostic = { shear_face_mean = "harmonic" } },
+  # the 1D wall-resolved check (Stage-1 gate answer, item 5; guide §14.3 task 5, G1.5): WALL_TREATMENT = :integrate on radial
+  # lines (N, h_min): (24, 8 µm) has its first centre near y+ 1.4 (reported), the other three at y+ ≤ 1; C_w 10 and 20.
+  # Reports only: neither the 2D model nor the inlet profile uses it. Path devices as M0x4 (F1-3) and an initial state with
+  # the wall asymptotes (F2-2); W48 also from CFL0 = 1 for path independence.
+  { name = "integrate", line = { N = 24, h_min = 8.0e-6 }, switches = { WALL_TREATMENT = "integrate" }, numerics = { cfl0 = 100.0, max_iter_ptc = 40.0 } },
+  { name = "integrate", line = { N = 48, h_min = 4.0e-6 }, switches = { WALL_TREATMENT = "integrate" }, numerics = { cfl0 = 100.0, max_iter_ptc = 40.0 } },
+  { name = "integrate", line = { N = 96, h_min = 2.0e-6 }, switches = { WALL_TREATMENT = "integrate" }, numerics = { cfl0 = 100.0, max_iter_ptc = 40.0 } },
+  { name = "integrate", line = { N = 192, h_min = 1.0e-6 }, switches = { WALL_TREATMENT = "integrate" }, numerics = { cfl0 = 100.0, max_iter_ptc = 40.0 } },
+  { name = "integrate-cfl1", line = { N = 48, h_min = 4.0e-6 }, switches = { WALL_TREATMENT = "integrate" }, numerics = { max_iter_ptc = 40.0 } },
+  { name = "integrate-cw20", line = { N = 48, h_min = 4.0e-6 }, switches = { WALL_TREATMENT = "integrate" }, numerics = { cfl0 = 100.0, max_iter_ptc = 40.0, omega_wall_factor = 20.0 } },
+  { name = "integrate-cw20", line = { N = 96, h_min = 2.0e-6 }, switches = { WALL_TREATMENT = "integrate" }, numerics = { cfl0 = 100.0, max_iter_ptc = 40.0, omega_wall_factor = 20.0 } },
+]
+inlet_profile_meshes = ["M0", "M0x2"]   # the default cases written to data/inlet_profiles/ (task 9)
+mms_N = [16, 32, 64, 128]               # task 3 (G1.3)
+mms_q = [1.0, 4.0]                      # uniform and graded toward the wall
+ad_check_perturbation = 1.0e-3          # relative random perturbation of the converged M0 state for the AD spot check (§9.4)
+ad_check_seed = 20261031

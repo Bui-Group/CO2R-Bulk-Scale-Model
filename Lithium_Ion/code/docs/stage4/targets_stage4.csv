@@ -1,0 +1,24 @@
+target,quantity,reference,stage4,difference,tolerance,verdict
+T1,1C current (full cell = 2 × half),17.2056 A,17.2056 A,-0.0001 %,0.1 %,pass
+T3,E_cell(0),4.0786 V,4.07837 V,-0.23 mV,±3 mV,pass
+T2,"E_cell vs R1, CC discharge","R1, 57 points","RMS 2.21 mV, max 4.03 mV",RMS beyond our budget (0.48 mV) + the reference-type error (0.7 mV): 1.03 mV,"Level 1: RMS ≤ 5 mV, max ≤ 10 mV; our budget 0.09 (in-plane, Stage 3) + 0.11 (Stage-1 mesh) + 0.28 (sheet mesh) = 0.48 mV",pass
+T2,"E_cell vs R1, rest 1","R1, 32 points","RMS 2.93 mV, max 3.95 mV",RMS beyond our budget (0.48 mV) + the reference-type error (0.7 mV): 1.75 mV,"Level 1: RMS ≤ 5 mV, max ≤ 10 mV; our budget 0.09 (in-plane, Stage 3) + 0.11 (Stage-1 mesh) + 0.28 (sheet mesh) = 0.48 mV",pass
+T2,"E_cell vs R1, CC charge","R1, 54 points","RMS 1.57 mV, max 2.73 mV",RMS beyond our budget (0.48 mV) + the reference-type error (0.7 mV): 0.39 mV,"Level 1: RMS ≤ 5 mV, max ≤ 10 mV; our budget 0.09 (in-plane, Stage 3) + 0.11 (Stage-1 mesh) + 0.28 (sheet mesh) = 0.48 mV",pass
+T2,"E_cell vs R1, CV charge","R1, 22 points","RMS 0.00 mV, max 0.00 mV",RMS beyond our budget (0.48 mV) + the reference-type error (0.7 mV): 0.00 mV,"Level 1: RMS ≤ 5 mV, max ≤ 10 mV; our budget 0.09 (in-plane, Stage 3) + 0.11 (Stage-1 mesh) + 0.28 (sheet mesh) = 0.48 mV",pass
+T2,"E_cell vs R1, rest 2","R1, 14 points","RMS 0.51 mV, max 0.62 mV",RMS beyond our budget (0.48 mV) + the reference-type error (0.7 mV): 0.00 mV,"Level 1: RMS ≤ 5 mV, max ≤ 10 mV; our budget 0.09 (in-plane, Stage 3) + 0.11 (Stage-1 mesh) + 0.28 (sheet mesh) = 0.48 mV",pass
+T4,"2.8 V crossing (interpolated, replay)",3060.6 s,3054.7 s,-5.9 s,±0.5 % of the segment (±15.4 s),pass
+T5,E before the charge step (end of rest 1),3.1339 V,3.1314 V,-2.55 mV,±5 mV,pass
+T8,E at the end of the cycle,4.1794 V,4.1788 V,-0.54 mV,±5 mV,pass
+T6,"CC charge reaches 4.2 V (interpolated, replay)",6067.7 s,6069.1 s,+1.4 s,±0.5 % of the charge (±12.8 s),pass
+T7,CV current falls to I_1C/20 (replay: when our current crosses it),7297.849 s,7309.1 s (I at the switch 0.4473 A vs the cut 0.4301 A: extrapolated),+11.2 s,±1 % of the CV (±11.5 s),pass
+T11,T max at 6120 s over the reference's selection (rolls and current collectors),"30.422 °C at (87.5, 12.69, 164.8) mm (our half)","30.529 °C at (92.8, 12.73, 154.2) mm (hex centre); with the cores: 30.529 °C",+0.106 K; 11.9 mm apart,"±0.3 K; same region (≤ 15 mm, our call)",pass
+T11,T min at 6120 s over the reference's selection (rolls and current collectors),"28.342 °C at (4.0, 4.75, 198.0) mm (our half)","28.439 °C at (34.0, 4.50, 203.0) mm (hex centre); with the cores: 28.439 °C",+0.097 K; 30.4 mm apart,"±0.3 K; same region (≤ 15 mm, our call)",pass; location differs
+T12,T over the whole cell at 6120 s (pg25: its selection is disabled),27.688 … 30.479 °C,27.733 … 30.529 °C (all hexes),+0.045 / +0.050 K,±0.3 K,pass
+T9,φ_s − E_cell on the Al foils at 6120 s,-4.2012 … -0.4374 mV (span 3.764),-4.6667 … -0.8868 mV (span 3.780),span +0.016 mV,span ±0.2 mV,pass
+T10,φ_s on the Cu foils at 6120 s,0.2292 … 1.8515 mV (span 1.622),0.4241 … 2.0835 mV (span 1.659),span +0.037 mV,span ±0.1 mV,pass
+T13,"local SOC (particle average), negative, 6120 s",0.33176 … 0.59282,0.42367 … 0.57063,+0.0919 / -0.0222,±0.005 (the reference's range includes its unpaired layers),FAIL
+T13,"local SOC (particle average), positive, 6120 s",0.16455 … 0.42543,0.21071 … 0.34468,+0.0462 / -0.0807,±0.005 (the reference's range includes its unpaired layers),FAIL
+T14,overpotential extremes at t = 0 (the active ends),negative max 89.007 mV; positive min −75.702 mV,67.658 mV; -65.072 mV,-21.35 / +10.63 mV,±2 mV,FAIL
+T15,"local current density, negative, max at t = 0",4.3954 A/m²,2.7641 A/m²,-37.11 %,±3 %,FAIL
+T15,"local current density, positive, max |i| at 6120 s",2.2173 A/m²,1.5471 A/m²,-30.23 %,±3 %,FAIL
+T16,heat-source maximum at 6120 s,"ln(Q/(W m⁻³)) ≤ 15.316, Q ≈ 4.5e6 W/m³","2.39e+06 W/m³ (ln 14.69): local cells 3.44e+04, foils and tabs 2.39e+06 (Al tab, winding 3, z 193.88 mm)",ln diff -0.63,order of magnitude,pass

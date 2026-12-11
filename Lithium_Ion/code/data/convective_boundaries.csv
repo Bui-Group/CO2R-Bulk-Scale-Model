@@ -1,0 +1,46 @@
+# Boundaries of Heat Flux 1 (convective, h = 5 W/(m2 K), 293.15 K), areas from the decoded mesh
+# (scripts/stage2_thermal_data.py); boundaries 7 and 6472 are the identity pair ap1, in contact: no flux
+boundary,area_m2,status
+1,2.650000000e-05,convective
+2,1.750000000e-04,convective
+3,4.637500000e-03,convective
+4,2.530750000e-03,convective
+5,1.671250000e-02,convective
+7,2.479500000e-04,pair ap1, in contact: no flux
+8,1.750000000e-04,convective
+9,1.671250000e-02,convective
+6468,2.650000000e-05,convective
+6469,2.530750000e-03,convective
+6470,1.192500000e-04,convective
+6471,7.875000000e-04,convective
+6472,2.479500000e-04,pair ap1, in contact: no flux
+6473,5.300000000e-05,convective
+6474,3.500000000e-04,convective
+6476,3.082500000e-03,convective
+6477,7.875000000e-04,convective
+6478,3.500000000e-04,convective
+6502,2.000000000e-05,convective
+6503,3.200000000e-05,convective
+6505,8.000000000e-05,convective
+6506,1.280000000e-04,convective
+6507,1.000000000e-04,convective
+6508,3.200000000e-05,convective
+6509,1.280000000e-04,convective
+6513,5.053517677e-04,convective
+6527,3.464823228e-05,convective
+6628,2.000000000e-05,convective
+6629,8.000000000e-05,convective
+6648,2.750000000e-04,convective
+6739,2.000000000e-05,convective
+6740,3.200000000e-05,convective
+6742,8.000000000e-05,convective
+6743,1.280000000e-04,convective
+6744,1.000000000e-04,convective
+6745,3.200000000e-05,convective
+6746,1.280000000e-04,convective
+6750,5.053517677e-04,convective
+6786,3.464823228e-05,convective
+6804,2.000000000e-05,convective
+6805,8.000000000e-05,convective
+6811,1.192500000e-04,convective
+6812,5.300000000e-05,convective

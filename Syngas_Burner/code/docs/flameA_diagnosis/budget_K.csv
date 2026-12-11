@@ -1,0 +1,9 @@
+# Flame A diagnosis: the telescoping chain of the centerline T peak (plots/flameA_budget.py); the links sum to the gap exactly.
+# EDM: T_model,peak - T_complete(Z_st) of the model's coflow; coflow: T_complete(Z_st) model - experiment's streams; dissociation:
+# complete - equilibrium peaks (9 species, experiment's streams); below_equilibrium: equilibrium peak - max <T|Z> at 40 D; smearing:
+# max <T|Z> at 40 D - the data's axis Favre peak.
+case,T_model_peak_K,T_data_peak_K,gap_K,EDM_shortfall_K,coflow_K,dissociation_K,below_equilibrium_K,smearing_K
+record M0x2,2162.3,1919.0,243.3,-79.7,-95.2,103.0,210.1,105.1
+record M0,2144.1,1919.0,225.1,-97.9,-95.2,103.0,210.1,105.1
+A M0x2 (experiment's inputs),2275.9,1919.0,356.9,-89.2,27.9,103.0,210.1,105.1
+A M0,2255.5,1919.0,336.5,-109.6,27.9,103.0,210.1,105.1

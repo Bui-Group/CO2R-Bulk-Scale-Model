@@ -1,0 +1,14 @@
+# Degrees of freedom of the reference model, counted on the decoded mesh (scripts/report_dof_count.py)
+# linear Lagrange: DOFs = vertices of the field's domains; particles: 11 nodes per electrode vertex
+# check: phil2 + phis2 + 2 globals = 883557 = stationary (CDI) solver log 883557
+# the transient total is DERIVED (the stored transient log is truncated and does not print it)
+field,domains,vertices,dofs
+phil2,1202,446964,446964
+phis2,1248,436591,436591
+cl2,1202,446964,446964
+T,1659,607456,607456
+liion2.cs_pce1,400,213304,2346344
+liion2.cs_pce2,400,213304,2346344
+"cycling globals solved in CDI (Icell, phis0)",,,2
+CDI step total (check),,,883557
+time-dependent total (derived estimate),,,6630665

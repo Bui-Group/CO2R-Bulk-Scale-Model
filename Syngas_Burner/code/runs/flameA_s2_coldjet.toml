@@ -1,0 +1,41 @@
+# Flame A diagnosis, item 3 (2026-11-24; the owner agreed the scope; Opus 5.5 at xhigh). The Stage-2 cold jet on M0 with
+# F_BETA = :on and :off, for the spreading rate S and the decay constant B (V9, V10; guide §15.4, §19.1). A diagnosis, not a
+# change of the model: every switch value and path below was chosen before the run.
+# Every case is new (prefix fa) and starts from this run's own states: the record's Stage-2 states are not read, so no cached
+# state is reused or moved (reuse_steady = false). fa-upwind1 and fa-default follow the Stage-2 production path of record as the
+# chain run had it (runs/chain_s2.toml: LOCAL_DTAU = :factors_start, DTAU_SOURCE = :kgrowth); fa-default must reproduce the
+# record's M0/default (G2.11: B 6.161, z0 3.76 D, S 0.0737) before any F_BETA = :off number is read.
+# F_BETA = :off did not converge at Stage 2 in the first build by either continuation (F2-10, O-33: μ rising under the fixed
+# k-growth cap). Here, decided before the run, both continuations again, with the one device the Stage-2 gate named for this
+# symptom (§29.4 G2 item 3: make the k-growth cap relax as the march converges, DTAU_SOURCE = :kgrowth_relax, the Stage 3-5
+# device; a path device, it changes no converged state): fa-fbeta-off-u1 then fa-fbeta-off (the switch at :upwind1, then
+# :vanalbada), and fa-fbeta-off-d (the direct switch from fa-default). A case that converges by neither is reported as not
+# converged, never forced; its last state is still exported and read only as "not converged".
+stage = 2
+mesh  = "all"
+name  = "fa-coldjet"
+
+[switches]
+REACTIONS = "off"
+ENERGY = "frozen"
+WALL_TREATMENT = "wallfunction"
+WF_FORM = "blended"
+LOCAL_DTAU = "factors_start"
+DTAU_SOURCE = "kgrowth"
+
+[numerics]
+max_iter_ptc = 40.0
+cfl0 = 100.0
+
+[stage2]
+coarse = "M0"
+fine = "M0x2"
+reuse_steady = false
+steady_after_stagnation = true
+cases = [
+  { name = "fa-upwind1", mesh = "M0", switches = { CONVECTION = "upwind1" } },
+  { name = "fa-default", mesh = "M0", start = "case:M0/fa-upwind1", export_fields = true },
+  { name = "fa-fbeta-off-u1", mesh = "M0", start = "case:M0/fa-upwind1", switches = { CONVECTION = "upwind1", F_BETA = "off", DTAU_SOURCE = "kgrowth_relax" }, numerics = { stagnation_steps = 50.0 } },
+  { name = "fa-fbeta-off", mesh = "M0", start = "case:M0/fa-fbeta-off-u1", export_fields = true, switches = { F_BETA = "off", DTAU_SOURCE = "kgrowth_relax" }, numerics = { stagnation_steps = 50.0 } },
+  { name = "fa-fbeta-off-d", mesh = "M0", start = "case:M0/fa-default", export_fields = true, switches = { F_BETA = "off", DTAU_SOURCE = "kgrowth_relax" }, numerics = { stagnation_steps = 50.0 } },
+]

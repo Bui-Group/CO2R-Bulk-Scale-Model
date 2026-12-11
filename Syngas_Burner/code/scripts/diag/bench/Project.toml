@@ -1,0 +1,3 @@
+[deps]
+Pardiso = "46dd5b70-b6fb-5a00-ae2d-e8fea33afaf2"
+SyngasJet = "4b1b5978-c9f6-41b6-ade4-b50ca91e6fd4"

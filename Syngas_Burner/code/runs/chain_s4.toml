@@ -1,0 +1,35 @@
+# The stage chain from the inputs, timed (operator, 2026-11-21; see runs/chain_s2.toml). Stage 4: the production path of
+# runs/stage4_final.toml only, each mesh from its own Stage-3 :upwind1 state of this chain; M0x2 :upwind1 in one march (the
+# record's was resumed twice while F3-5 and F2-6 were adjusted).
+stage = 4
+mesh  = "all"
+name  = "chain"
+
+[switches]
+REACTIONS = "on"
+ENERGY = "solve"
+WALL_TREATMENT = "wallfunction"
+WF_FORM = "blended"
+# the per-cell factors as the stage of record had them: from the correction at the step's start state only (the adjustment of
+# Stage 4, commit 39f1f46, also changed the earlier stages' paths: chain run of 2026-11-21 11:17, Stage 2 stagnated)
+LOCAL_DTAU = "factors_start"
+DTAU_SOURCE = "kgrowth_relax"
+TRACE_UPDATE = "log1p"
+SPECIES_NORM = "yequiv"
+MERIT_SCALE = "massflux"
+CFL_GROWTH = "easy"
+
+[numerics]
+max_iter_ptc = 40.0
+
+[stage4]
+coarse = "M0"
+fine = "M0x2"
+reuse_steady = false
+steady_after_stagnation = true
+cases = [
+  { name = "upwind1", mesh = "M0", start = "stage3:M0/upwind1", switches = { CONVECTION = "upwind1" } },
+  { name = "default", mesh = "M0", start = "case:M0/upwind1", export_fields = true, numerics = { max_halvings = 2.0 } },
+  { name = "upwind1", mesh = "M0x2", start = "stage3:M0x2/upwind1", switches = { CONVECTION = "upwind1", LOCAL_DTAU = "factors" } },   # the adjusted factors: the record needed them from step 12
+  { name = "default", mesh = "M0x2", start = "case:M0x2/upwind1", export_fields = true, numerics = { max_halvings = 2.0 } },
+]

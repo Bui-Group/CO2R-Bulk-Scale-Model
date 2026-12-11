@@ -1,0 +1,183 @@
+# Flame A diagnosis, item 3: the velocity half-width r_1/2(z) behind the fits of spreading.csv (model: M0 cells or radial lines;
+# flame A: LDV, both sides averaged).
+flow,case,z_D,r_half_mm
+cold,on (record),25.362,7.6253
+cold,on (record),26.089,7.8856
+cold,on (record),26.836,8.1487
+cold,on (record),27.605,8.4153
+cold,on (record),28.394,8.6860
+cold,on (record),29.207,8.9747
+cold,on (record),30.041,9.2855
+cold,on (record),30.900,9.5970
+cold,on (record),31.782,9.9107
+cold,on (record),32.690,10.2280
+cold,on (record),33.623,10.5507
+cold,on (record),34.582,10.8798
+cold,on (record),35.568,11.2302
+cold,on (record),36.582,11.6151
+cold,on (record),37.624,12.0011
+cold,on (record),38.696,12.3888
+cold,on (record),39.798,12.7789
+cold,on (record),40.931,13.1724
+cold,on (record),42.095,13.5709
+cold,on (record),43.293,13.9758
+cold,on (record),44.524,14.4114
+cold,on (record),45.790,14.8808
+cold,on (record),47.091,15.3533
+cold,on (record),48.429,15.8305
+cold,on (record),49.805,16.3135
+cold,on (record),51.220,16.8033
+cold,on (record),52.674,17.3005
+cold,on (record),54.169,17.8057
+cold,on (record),55.706,18.3196
+cold,on (record),57.287,18.8880
+cold,on (record),58.912,19.4731
+cold,on (record),60.582,20.0585
+cold,on (record),62.300,20.6457
+cold,on (record),64.066,21.2363
+cold,on (record),65.881,21.8323
+cold,on (record),67.748,22.4352
+cold,on (record),69.667,23.0468
+cold,on (record),71.641,23.6687
+cold,on (record),73.669,24.3045
+cold,on (record),75.755,24.9993
+cold,on (record),77.900,25.7112
+cold,on (record),80.105,26.4393
+cold,on (record),82.372,27.1804
+cold,on (record),84.702,27.9307
+cold,on (record),87.099,28.6875
+cold,on (record),89.562,29.4488
+cold,on (record),92.095,30.2135
+cold,on (record),94.699,30.9814
+cold,on (record),97.377,31.7530
+cold,on (record),100.130,32.5076
+cold,on (record),102.960,33.2385
+cold,"off, stagnated (not converged)",30.000,13.7546
+cold,"off, stagnated (not converged)",40.000,19.0734
+cold,"off, stagnated (not converged)",50.000,24.1693
+cold,"off, stagnated (not converged)",60.000,29.2578
+cold,"off, stagnated (not converged)",75.000,36.1894
+cold,"off, stagnated (not converged)",100.000,46.4019
+cold,"on, fa-default (converged)",25.362,7.6253
+cold,"on, fa-default (converged)",26.089,7.8856
+cold,"on, fa-default (converged)",26.836,8.1487
+cold,"on, fa-default (converged)",27.605,8.4153
+cold,"on, fa-default (converged)",28.394,8.6860
+cold,"on, fa-default (converged)",29.207,8.9747
+cold,"on, fa-default (converged)",30.041,9.2855
+cold,"on, fa-default (converged)",30.900,9.5970
+cold,"on, fa-default (converged)",31.782,9.9107
+cold,"on, fa-default (converged)",32.690,10.2280
+cold,"on, fa-default (converged)",33.623,10.5507
+cold,"on, fa-default (converged)",34.582,10.8798
+cold,"on, fa-default (converged)",35.568,11.2302
+cold,"on, fa-default (converged)",36.582,11.6151
+cold,"on, fa-default (converged)",37.624,12.0011
+cold,"on, fa-default (converged)",38.696,12.3888
+cold,"on, fa-default (converged)",39.798,12.7789
+cold,"on, fa-default (converged)",40.931,13.1724
+cold,"on, fa-default (converged)",42.095,13.5709
+cold,"on, fa-default (converged)",43.293,13.9758
+cold,"on, fa-default (converged)",44.524,14.4114
+cold,"on, fa-default (converged)",45.790,14.8808
+cold,"on, fa-default (converged)",47.091,15.3533
+cold,"on, fa-default (converged)",48.429,15.8305
+cold,"on, fa-default (converged)",49.805,16.3135
+cold,"on, fa-default (converged)",51.220,16.8033
+cold,"on, fa-default (converged)",52.674,17.3005
+cold,"on, fa-default (converged)",54.169,17.8057
+cold,"on, fa-default (converged)",55.706,18.3196
+cold,"on, fa-default (converged)",57.287,18.8880
+cold,"on, fa-default (converged)",58.912,19.4731
+cold,"on, fa-default (converged)",60.582,20.0585
+cold,"on, fa-default (converged)",62.300,20.6457
+cold,"on, fa-default (converged)",64.066,21.2363
+cold,"on, fa-default (converged)",65.881,21.8323
+cold,"on, fa-default (converged)",67.748,22.4352
+cold,"on, fa-default (converged)",69.667,23.0468
+cold,"on, fa-default (converged)",71.641,23.6687
+cold,"on, fa-default (converged)",73.669,24.3045
+cold,"on, fa-default (converged)",75.755,24.9993
+cold,"on, fa-default (converged)",77.900,25.7112
+cold,"on, fa-default (converged)",80.105,26.4393
+cold,"on, fa-default (converged)",82.372,27.1804
+cold,"on, fa-default (converged)",84.702,27.9307
+cold,"on, fa-default (converged)",87.099,28.6875
+cold,"on, fa-default (converged)",89.562,29.4488
+cold,"on, fa-default (converged)",92.095,30.2135
+cold,"on, fa-default (converged)",94.699,30.9814
+cold,"on, fa-default (converged)",97.377,31.7530
+cold,"on, fa-default (converged)",100.130,32.5076
+cold,"on, fa-default (converged)",102.960,33.2385
+cold,"off, fa-fbeta-off-d (stagnation)",25.362,11.2810
+cold,"off, fa-fbeta-off-d (stagnation)",26.089,11.6908
+cold,"off, fa-fbeta-off-d (stagnation)",26.836,12.1008
+cold,"off, fa-fbeta-off-d (stagnation)",27.605,12.5128
+cold,"off, fa-fbeta-off-d (stagnation)",28.394,12.9284
+cold,"off, fa-fbeta-off-d (stagnation)",29.207,13.3492
+cold,"off, fa-fbeta-off-d (stagnation)",30.041,13.7769
+cold,"off, fa-fbeta-off-d (stagnation)",30.900,14.2136
+cold,"off, fa-fbeta-off-d (stagnation)",31.782,14.7135
+cold,"off, fa-fbeta-off-d (stagnation)",32.690,15.2124
+cold,"off, fa-fbeta-off-d (stagnation)",33.623,15.7142
+cold,"off, fa-fbeta-off-d (stagnation)",34.582,16.2221
+cold,"off, fa-fbeta-off-d (stagnation)",35.568,16.7387
+cold,"off, fa-fbeta-off-d (stagnation)",36.582,17.2654
+cold,"off, fa-fbeta-off-d (stagnation)",37.624,17.8031
+cold,"off, fa-fbeta-off-d (stagnation)",38.696,18.3524
+cold,"off, fa-fbeta-off-d (stagnation)",39.798,18.9661
+cold,"off, fa-fbeta-off-d (stagnation)",40.931,19.5864
+cold,"off, fa-fbeta-off-d (stagnation)",42.095,20.2038
+cold,"off, fa-fbeta-off-d (stagnation)",43.293,20.8226
+cold,"off, fa-fbeta-off-d (stagnation)",44.524,21.4474
+cold,"off, fa-fbeta-off-d (stagnation)",45.790,22.0818
+cold,"off, fa-fbeta-off-d (stagnation)",47.091,22.7295
+cold,"off, fa-fbeta-off-d (stagnation)",48.429,23.3935
+cold,"off, fa-fbeta-off-d (stagnation)",49.805,24.0768
+cold,"off, fa-fbeta-off-d (stagnation)",51.220,24.8351
+cold,"off, fa-fbeta-off-d (stagnation)",52.674,25.6183
+cold,"off, fa-fbeta-off-d (stagnation)",54.169,26.4017
+cold,"off, fa-fbeta-off-d (stagnation)",55.706,27.1844
+cold,"off, fa-fbeta-off-d (stagnation)",57.287,27.9670
+cold,"off, fa-fbeta-off-d (stagnation)",58.912,28.7516
+cold,"off, fa-fbeta-off-d (stagnation)",60.582,29.5413
+cold,"off, fa-fbeta-off-d (stagnation)",62.300,30.3400
+cold,"off, fa-fbeta-off-d (stagnation)",64.066,31.1522
+cold,"off, fa-fbeta-off-d (stagnation)",65.881,31.9820
+cold,"off, fa-fbeta-off-d (stagnation)",67.748,32.8428
+cold,"off, fa-fbeta-off-d (stagnation)",69.667,33.7307
+cold,"off, fa-fbeta-off-d (stagnation)",71.641,34.6442
+cold,"off, fa-fbeta-off-d (stagnation)",73.669,35.5848
+cold,"off, fa-fbeta-off-d (stagnation)",75.755,36.5513
+cold,"off, fa-fbeta-off-d (stagnation)",77.900,37.5391
+cold,"off, fa-fbeta-off-d (stagnation)",80.105,38.5428
+cold,"off, fa-fbeta-off-d (stagnation)",82.372,39.5577
+cold,"off, fa-fbeta-off-d (stagnation)",84.702,40.5805
+cold,"off, fa-fbeta-off-d (stagnation)",87.099,41.6096
+cold,"off, fa-fbeta-off-d (stagnation)",89.562,42.6450
+cold,"off, fa-fbeta-off-d (stagnation)",92.095,43.6204
+cold,"off, fa-fbeta-off-d (stagnation)",94.699,44.5358
+cold,"off, fa-fbeta-off-d (stagnation)",97.377,45.4765
+cold,"off, fa-fbeta-off-d (stagnation)",100.130,46.4504
+cold,"off, fa-fbeta-off-d (stagnation)",102.960,47.4624
+cold,"off (upwind1), fa-fbeta-off-u1 (stagnation)",30.000,13.5067
+cold,"off (upwind1), fa-fbeta-off-u1 (stagnation)",40.000,18.7594
+cold,"off (upwind1), fa-fbeta-off-u1 (stagnation)",50.000,23.9413
+cold,"off (upwind1), fa-fbeta-off-u1 (stagnation)",60.000,29.1248
+cold,"off (upwind1), fa-fbeta-off-u1 (stagnation)",75.000,36.5549
+cold,"off (upwind1), fa-fbeta-off-u1 (stagnation)",100.000,48.0641
+flame,"F_BETA on (record Stage 4, M0)",20.0,4.4270
+flame,"F_BETA on (record Stage 4, M0)",30.0,6.0000
+flame,"F_BETA on (record Stage 4, M0)",40.0,8.4777
+flame,"F_BETA on (record Stage 4, M0)",50.0,11.0031
+flame,"F_BETA on (record Stage 4, M0)",60.0,13.7772
+flame,"F_BETA off (record Stage 4, M0)",20.0,5.1820
+flame,"F_BETA off (record Stage 4, M0)",30.0,8.6220
+flame,"F_BETA off (record Stage 4, M0)",40.0,12.6576
+flame,"F_BETA off (record Stage 4, M0)",50.0,18.0614
+flame,"F_BETA off (record Stage 4, M0)",60.0,23.8274
+flame,flame A LDV,20.0,5.7690
+flame,flame A LDV,30.0,8.1615
+flame,flame A LDV,40.0,11.2103
+flame,flame A LDV,50.0,13.9325
+flame,flame A LDV,60.0,17.0418

@@ -1,0 +1,42 @@
+# Stage 3 diagnostic run file (F3-4 alone: the k-growth cap relaxed with the merit, Stage-2 gate item 3, before anything new)
+# Stage 3 diagnostic run file (finding F3-2): the march from the Burke–Schumann state at first order (CONVECTION = :upwind1),
+# CFL0 = 0.01, alongside the guide's second-order march of stage3_default.toml; evidence for the §7.4 θ_lim fallback only.
+# (The text below is stage3_default.toml's.)
+# Stage 3 run file (guide §14.5): eddy-dissipation reactions at frozen temperature (REACTIONS = :on, ENERGY = :frozen; species
+# in ℓ = ln Y, the Stage-3 default of SPECIES_VAR). M0 first (Stage-2 gate, item 6): the production state from the converged
+# Stage-2 M0 state with the Burke–Schumann composition (§7.3), then the smoothing gate n = 32 → 64 (G3.5) and n = 16. The
+# sensitivities of G3.8 are deferred. M0×2 (from its own Stage-2 state) is added once M0 is at the gate.
+stage = 3
+mesh  = "all"
+name  = "upwind1-kcap"
+
+[switches]
+REACTIONS = "on"
+ENERGY = "frozen"
+WALL_TREATMENT = "wallfunction"
+WF_FORM = "blended"
+# the recorded path devices, approved for Stages 3 and 4 at the Stage-2 gate (item 3): per-cell Δτ factors (F2-6), the
+# k-growth cap on Δτ (F2-6b); max_iter_ptc 40 (F1-3) in [numerics]; the steady solve after a stagnated march below
+LOCAL_DTAU = "factors"
+DTAU_SOURCE = "kgrowth_relax"
+# F2-4's trace update map (with its companion rescaling), added back for the ℓ form: run s3_all_default_20261101-0953 stalled
+# its first step at every CFL (10 → 0.08) on O₂ traces (10⁻²⁰ on the rich side of the Burke–Schumann start) next to cells with O₂
+TRACE_UPDATE = "log1p"
+# F3-1: the kernel measures the ℓ species by their Y-equivalent (run 1018: θ_r = 0, pure mixing of the Burke–Schumann state in
+# ℓ, stalled in damping at its first step, the norm dominated by trace corrections of 10¹² in ℓ, 10⁻⁸ in Y)
+SPECIES_NORM = "yequiv"
+# F3-3: the SER merit with the species rows on the mass-flux scale (run s3_all_upwind1_20261101-1057: μ flat at 0.16 with the
+# species rows of traces and small mass fractions at q ≈ 1 carrying 96 % of Σq², CFL stuck at 0.008, stagnation after 20 steps)
+MERIT_SCALE = "massflux"
+
+[numerics]
+max_iter_ptc = 40.0
+
+[stage3]
+coarse = "M0"
+fine = "M0x2"
+reuse_steady = true
+steady_after_stagnation = true
+cases = [
+  { name = "upwind1-kcap", mesh = "M0", start = "stage2:M0/default", cfl0 = 0.01, switches = { CONVECTION = "upwind1" }, numerics = { stagnation_steps = 20.0 } },
+]

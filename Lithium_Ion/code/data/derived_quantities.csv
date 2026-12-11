@@ -1,0 +1,35 @@
+# Derived quantities computed by scripts/derived_quantities.py from data/ (CODATA 2018 F and R).
+quantity,value,unit,formula
+a_v negative,113040,1/m,3 eps_s/r_p
+a_v positive,111375,1/m,3 eps_s/r_p
+kappa_eff/kappa negative,0.103556,1,eps_l^brugg
+kappa_eff/kappa positive,0.217683,1,eps_l^brugg
+kappa_eff/kappa separator (COMSOL Bruggeman option),0.252982,1,"eps_l^1.5, documented in the BDM User's Guide 6.4 pp. 251-252 (A4)"
+particle diffusion time negative,4006.41,s,r_p^2/D_s
+particle diffusion time positive,640,s,r_p^2/D_s
+electrolyte diffusion time across negative,755.405,s,eps L^2/(D eps^brugg)
+electrolyte diffusion time across positive,652.142,s,eps L^2/(D eps^brugg)
+capacity density used by Qcell,5.40429e+08,C/m^3,"21190 mol/m^3 x (0.9-0.01) x F x eps_s,pos (expression of Qcell)"
+1C current density per positive coating,19.5155,A/m^2,q_vol L_pos/3600 s
+positive electrode volume (all domains),0.000122297,m^3,sum over role pos
+"positive coating area (all domains, one-sided sum)",0.940748,m^2,V_pos/L_pos
+Qcell/3600 with intop3 volume 1.1461e-4 m^3,17.2056,A,1C current; slide 12 '~17 A'
+paired positive-coating area A_pos (intop3 volume / L_pos),0.881637,m^2,V_intop3/L_pos
+1C current density on A_pos,19.5155,A/m^2,I_1C/A_pos
+negative full-range loading,1.34241,mol/m^2,csmax eps_s L
+positive full-range loading,0.882625,mol/m^2,cEeqref eps_s L
+initial stoichiometry negative x0,0.563471,1,cs0/csmax
+initial stoichiometry positive y0,0.170604,1,cs0/cEeqref
+initial OCV estimate at T0,4.21589,V,"Eeq_pos(y0) (C1 linear extrapolation below 0.175) + dE/dT(y0, pchip) (T0-298) - Eeq_neg(x0) (cubic spline, not-a-knot); COMSOL probe at t=0 under load: 4.0786 V"
+unit thickness check,0.000516,m,sum of layer thicknesses (= L_unit)
+laminate k in-plane,15.4556,W/(m K),sum k_i t_i / sum t_i
+laminate k through-plane,1.19429,W/(m K),sum t_i / sum (t_i/k_i)
+laminate anisotropy ratio,12.9413,1,k_par/k_perp
+laminate rho*cp,2.53067e+06,J/(m^3 K),sum rho_i cp_i t_i / sum t_i
+thermal diffusion time across half a roll (Th_roll/2),64.099,s,(Th/2)^2 rho cp/k_perp
+Al foil sheet conductance,339.66,S (per square),sigma t
+Cu foil sheet conductance,779.74,S (per square),sigma t
+Al foil sheet resistance,0.00294412,ohm/sq,1/(sigma t)
+Cu foil sheet resistance,0.00128248,ohm/sq,1/(sigma t)
+thermal voltage RT0/F,0.0252617,V,at Tinit
+reference end-of-discharge voltage slope,-0.000669149,V/s,"decoded probe table, points at 3008.24 s and 3059.19 s"

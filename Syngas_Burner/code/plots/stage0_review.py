@@ -1,0 +1,211 @@
+"""Stage-0 review page and gate table (guide §14 STOP gate, §15.7), regenerated from the run's returned files:
+docs/stage0/review.html, docs/stage0/gates.md, docs/stage0/derived_check.csv, docs/stage0/mesh_table.csv.
+
+    python3 plots/stage0_review.py <run dir>
+Run after plots/check_flameA_originals.py and plots/stage0_plots.py (it reads their outputs).
+"""
+import csv
+import html
+import os
+import re
+import shutil
+import sys
+
+import numpy as np
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+DOC = os.path.join(ROOT, "docs", "stage0")
+
+
+def rows(path):
+    with open(path) as f:
+        r = list(csv.reader(ln for ln in f if not ln.startswith("#")))
+    return r[0], r[1:]
+
+
+def table(hdr, body, cls=""):
+    h = "".join(f"<th>{html.escape(x)}</th>" for x in hdr)
+    b = "".join("<tr>" + "".join(f"<td>{html.escape(str(x))}</td>" for x in row) + "</tr>" for row in body)
+    return f'<table class="{cls}"><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table>'
+
+
+def g(x, n=6):
+    try:
+        return f"{float(x):.{n}g}"
+    except ValueError:
+        return x
+
+
+def missing_sources():
+    out = []
+    with open(os.path.join(ROOT, "docs", "sources_to_fetch.md")) as f:
+        for ln in f:
+            m = re.match(r"\|\s*(S\d+)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|", ln)
+            if m:
+                src = re.sub(r"\*", "", m.group(2))
+                out.append((m.group(1), src[:150] + ("…" if len(src) > 150 else ""), m.group(3)))
+    return out
+
+
+def max_aspect(run, mesh, P_R, P_tw, P_Lp):
+    rf = np.array([float(r[0]) for r in rows(os.path.join(run, "exports", f"mesh_{mesh}_rfaces.csv"))[1]])
+    zf = np.array([float(r[0]) for r in rows(os.path.join(run, "exports", f"mesh_{mesh}_zfaces.csv"))[1]])
+    dr, dz = np.diff(rf), np.diff(zf)
+    ar = np.maximum(np.outer(dz, 1 / dr), np.outer(1 / dz, dr))
+    ir = (rf[:-1] >= P_R - 1e-15) & (rf[1:] <= P_R + P_tw + 1e-15)
+    jz = zf[1:] <= P_Lp + 1e-15
+    ar[np.ix_(jz, ir)] = 0
+    return ar.max()
+
+
+def main(run):
+    os.makedirs(DOC, exist_ok=True)
+    runname = os.path.basename(os.path.normpath(run))
+    ex = os.path.join(run, "exports")
+    shutil.copy(os.path.join(ex, "derived_check.csv"), os.path.join(DOC, "derived_check.csv"))
+    shutil.copy(os.path.join(ex, "mesh_table.csv"), os.path.join(DOC, "mesh_table.csv"))
+    with open(os.path.join(run, "MANIFEST.toml")) as f:
+        man = f.read()
+    commit = re.search(r'git_commit = "([^"]+)"', man).group(1)
+    created = re.search(r'created = "([^"]+)"', man).group(1)
+    psha = re.search(r'params_sha256 = "([^"]+)"', man).group(1)
+    summ = dict(rows(os.path.join(run, "summary.csv"))[1])
+    gh, gb = rows(os.path.join(run, "gates_stage0.csv"))
+    # G0.8 values (laptop check)
+    fh, fb = rows(os.path.join(DOC, "flameA_vs_originals.csv"))
+    nvals = sum(int(r[4]) for r in fb); nbad = sum(int(r[5]) for r in fb)
+    g08 = "pass" if all(r[6] == "pass" for r in fb) else "FAIL"
+    gb = [r if r[4] != "pending (laptop)" else [r[0], r[1], f"{nvals} values in {len(fb)} files; {nbad} mismatches",
+                                                 r[3], g08] for r in gb]
+    # the folder-root COMSOL copies: checked by the operator outside the build's read scope (Stage-0 gate answer, item 4)
+    gb = [r if r[4] != "not checked" else [r[0], r[1], "operator's check (Researcher B's session, 2026-10-31): the data rows of "
+                                           "round_jet_burner_chnA{cl,d20,d50}Y.fav and round_jet_burner_seq14{20,50}.dat are "
+                                           "numerically identical to the TNF originals", r[3], "pass"] for r in gb]
+    # per-gate verdicts
+    verdict = {}
+    for r in gb:
+        gate, res = r[0], r[4]
+        if res == "FAIL":
+            verdict[gate] = "FAIL"
+        elif res == "pass" and verdict.get(gate) != "FAIL":
+            verdict[gate] = "pass"
+        verdict.setdefault(gate, "reported")
+    gate_titles = {"G0.1": "derived quantities recomputed in Julia", "G0.2": "NASA: AD of h = c_p; H(298.15) = Δ_fH°; jumps",
+                   "G0.3": "the reference's Tables 1–2 against NASA; T_ad", "G0.4": "Bilger Z: streams and Z_st",
+                   "G0.5": "Burke–Schumann state", "G0.6": "meshes: volumes, counts, walls, y_P+",
+                   "G0.7": "expected magnitudes (DOMAIN_BRIEF §8)", "G0.8": "flame A data read back"}
+    notes = {"G0.8": "values against the TNF originals: pass (build); COMSOL copies in the folder root equal the originals: "
+                     "pass (operator's check, outside the build's read scope; F0-9)"}
+    gsum = [[k, gate_titles[k], verdict[k], notes.get(k, "")] for k in sorted(verdict)]
+    # gates.md
+    with open(os.path.join(DOC, "gates.md"), "w") as f:
+        f.write(f"# Stage 0 gate table\n\nRun `{runname}` (commit `{commit[:7]}`, [workstation], {created}); G0.8 values checked "
+                f"on the laptop against the TNF originals (`plots/check_flameA_originals.py`). Generated by "
+                f"`plots/stage0_review.py`.\n\n| Gate | Check | Result | Note |\n|---|---|---|---|\n")
+        for r in gsum:
+            f.write(f"| {r[0]} | {r[1]} | {r[2]} | {r[3]} |\n")
+        f.write("\n## Every item\n\n| Gate | Item | Value | Criterion | Result |\n|---|---|---|---|---|\n")
+        for r in gb:
+            f.write("| " + " | ".join(x.replace("|", "/") for x in r) + " |\n")
+    # tables
+    dh, db = rows(os.path.join(ex, "derived_check.csv"))
+    dtab = [[r[0], r[1], g(r[2], 12), g(r[3], 12), g(r[5], 2), r[6], r[7]] for r in db]
+    eh, eb = rows(os.path.join(ex, "expected_magnitudes.csv"))
+    ch, cb = rows(os.path.join(ex, "comsol_cp_compare.csv"))
+    ctab = [[r[0], g(r[2], 6), g(r[3], 6), f"{100 * float(r[4]):+.3f} %", g(r[6], 6), g(r[7], 6), f"{100 * float(r[8]):+.3f} %",
+             f"{float(r[11]):+.1f}"] for r in cb]
+    mh, mb = rows(os.path.join(ex, "mesh_table.csv"))
+    mtab = [[r[0], r[1], r[2], r[3], g(r[6], 2), g(float(r[7]) * 1e6, 4), g(r[8], 4), g(r[9], 4), g(float(r[12]) * 1e6, 4),
+             r[13], r[14], r[15], r[16]] for r in mb]
+    bh, bb = rows(os.path.join(ex, "mesh_blocks.csv"))
+    btab = [[r[0], r[1], r[3], r[4], g(r[5], 5), g(float(r[6]) * 1e6, 4), g(float(r[7]) * 1e3, 4), r[8]] for r in bb]
+    rh, rb_ = rows(os.path.join(ex, "refinement_ratios_M0_M0x2.csv"))
+    rtab = [[r[0], g(r[1], 5), g(r[2], 5)] for r in rb_]
+    jh, jb = rows(os.path.join(ex, "nasa_jumps.csv"))
+    jtab = [[r[0], g(r[2], 2), g(r[3], 2), g(r[4], 2), g(r[5], 2)] for r in jb]
+    ph, pb = rows(os.path.join(ex, "params_status.csv"))
+    counts = {}
+    for r in pb:
+        counts[r[4]] = counts.get(r[4], 0) + 1
+    notopened = [[r[0], r[2], r[3], r[5], r[6]] for r in pb if r[4] == "primary source NOT yet opened"]
+    srcs = missing_sources()
+    P = {r[0]: float(r[2]) for r in pb}
+    amax = {m: max_aspect(run, m, P["D"] / 2, P["Pth"], P["Lpipe"]) for m in ("M0", "M0x2")}
+    nfail = sum(1 for r in gb if r[4] == "FAIL")
+    jver = re.search(r'version = "([^"]+)"', man).group(1)
+    figs = [("P2_mesh", "P2. Meshes M0 and M0×2: the whole domain, the lip window of §15.7, close-ups of the square lip, cell "
+             f"size and aspect ratio (max {amax['M0']:.0f} on M0, {amax['M0x2']:.0f} on M0×2), and the blocks."),
+            ("P16_properties", "P16. Properties: species c_p (NASA; dashed: the :comsol_ratio diagnostic), mixture-averaged "
+             "diffusivities in the fuel and the coflow (Fuller, 1 atm), Kays–Crawford Pr_T and Sc_T against Pe_t, Sc_T,i "
+             "against μ_T/μ at T₀."),
+            ("P17_burke_schumann", "P17. Burke–Schumann state relations Y_i(Z) and T(Z) for the reference coflow and real air."),
+            ("P18_flameA", "P18. The flame A data as read back by the Julia readers: Favre centerline T and Z, radial Favre T "
+             "and Z (20–60 D), radial LDV axial velocity (0–60 D); both sides of the axis.")]
+    css = """
+:root{--bg:#ffffff;--fg:#231F20;--muted:#6B7280;--line:#d9dde3;--head:#07538A;--pass:#327D3D;--fail:#B11F29;--card:#f6f8fb}
+@media (prefers-color-scheme: dark){:root{--bg:#14161a;--fg:#e8e8ea;--muted:#9aa3ad;--line:#2c3138;--head:#7fb8de;--pass:#6cc070;--fail:#ff7b72;--card:#1b1f25}}
+body{background:var(--bg);color:var(--fg);font-family:Lato,'Helvetica Neue',Arial,sans-serif;margin:0 auto;max-width:1150px;padding:16px;line-height:1.45}
+h1{color:var(--head);font-size:1.6em;margin-bottom:.2em} h2{color:var(--head);border-bottom:1px solid var(--line);padding-bottom:.2em;margin-top:1.6em}
+.meta{color:var(--muted);font-size:.9em} table{border-collapse:collapse;width:100%;font-size:.82em;margin:.6em 0;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top} th{background:var(--card)}
+td:nth-child(n){font-variant-numeric:tabular-nums} img{max-width:100%;background:#fff;border:1px solid var(--line)}
+figure{margin:1em 0} figcaption{font-size:.88em;color:var(--muted)} .card{background:var(--card);padding:8px 12px;border-radius:6px}
+.pass{color:var(--pass);font-weight:bold} .fail{color:var(--fail);font-weight:bold}
+"""
+    def colorize(t):
+        return t.replace("<td>pass</td>", '<td class="pass">pass</td>').replace("<td>FAIL</td>", '<td class="fail">FAIL</td>')
+    parts = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
+             f"<title>Stage 0 Review</title><style>{css}</style></head><body>",
+             "<h1>Stage 0 review: data, properties, meshes, state relations</h1>",
+             f"<p class='meta'>Syngas round-jet burner (Sandia/ETH flame A), independent Julia implementation; guide-v1.0 §14.2. "
+             f"Run <code>{runname}</code>, commit <code>{commit[:7]}</code>, [workstation], Julia {jver}, "
+             f"{summ.get('julia_threads', '?')} threads, {float(summ.get('wall_time_s', 'nan')):.1f} s; parameters sha256 "
+             f"<code>{psha[:16]}…</code>. Generated by <code>plots/stage0_review.py</code> from the run's exports.</p>",
+             f"<div class='card'><b>Result:</b> {len(gb)} gate items, {nfail} failed. Stage 0 has no model solution yet, so no "
+             f"verification target (§19.1) and no comparison with the flame A data can be addressed; the data are shown as read back "
+             f"(P18). Findings against the guide: <code>build_history/BUILD_DIALOGUE.md</code> (F0-1 … F0-12).</div>",
+             "<h2>Gates</h2>", colorize(table(["Gate", "Check", "Result", "Note"], gsum)),
+             "<details><summary>Every gate item</summary>", colorize(table(gh, gb)), "</details>",
+             "<h2>Figures</h2>"]
+    for name, cap in figs:
+        parts.append(f"<figure><img src='figures/{name}.png' alt='{name}'><figcaption>{html.escape(cap)} "
+                     f"(<a href='figures/{name}.svg'>SVG</a>)</figcaption></figure>")
+    parts += ["<h2>G0.1 Derived quantities (data/derived_quantities.csv recomputed in Julia)</h2>",
+              colorize(table(["name", "unit", "CSV", "Julia", "rel. diff", "criterion", "pass"],
+                             [[*r[:6], "pass" if r[6] == "true" else "FAIL"] for r in dtab])),
+              "<h2>G0.7 Expected magnitudes</h2>",
+              colorize(table(["quantity", "key", "shown", "value", "reproduced"],
+                             [[r[0], r[1], r[2], g(r[3], 10), "pass" if r[4] == "true" else "FAIL"] for r in eb])),
+              "<h2>G0.2–G0.3 Thermodynamics</h2><p>Jumps between the two NASA intervals at 1000 K (relative; h also in J/mol). "
+              "They are the printed 9-digit precision of the coefficients; h(T) is therefore not exactly continuous (finding F0-7).</p>",
+              table(["species", "c_p rel", "h rel", "h (J/mol)", "s rel"], jtab),
+              "<p>NASA against the reference's own Tables 1–2 (its documentation p. 7). With the :comsol_ratio diagnostic the "
+              f"adiabatic flame temperature at Z_st is {float(summ['T_ad_comsol_ratio_K']):.2f} K against "
+              f"{float(summ['T_ad_nasa_K']):.2f} K with NASA ({float(summ['T_ad_comsol_ratio_K']) - float(summ['T_ad_nasa_K']):+.1f} K): "
+              "an E_props item for Stage 4.</p>",
+              table(["species", "c_p 300 K NASA", "c_p 300 K ref.", "diff", "c_p 2000 K NASA", "c_p 2000 K ref.", "diff",
+                     "Δ_fH° ref − NASA (J/mol)"], ctab),
+              "<h2>G0.6 Meshes</h2>",
+              table(["mesh", "nr", "nz", "fluid cells", "ΣV rel err", "d_w inner (µm)", "y_P+ inner", "node y+", "r_axis cell (µm)",
+                     "u unknowns", "v unknowns", "N stage 2", "N stage 4"], mtab),
+              table(["mesh", "block", "N", "spec", "q", "h_min (µm)", "h_max (mm)", "fine end"], btab),
+              "<p>Local refinement ratios M0 → M0×2 at the block ends (the two-level estimate uses the smallest, §15.4):</p>",
+              table(["block", "ratio at h_min", "ratio at h_max"], rtab),
+              "<h2>G0.8 Flame A data against the TNF originals</h2>",
+              colorize(table(fh, fb)),
+              "<h2>Provenance</h2>",
+              table(["status", "rows"], [[k, v] for k, v in sorted(counts.items(), key=lambda kv: -kv[1])] + [["total", len(pb)]]),
+              "<p>Rows waiting on a primary source that has not been opened (guide §8.2):</p>",
+              table(["id", "value", "unit", "source", "location"], notopened),
+              "<p>PDFs still missing (<code>docs/sources_to_fetch.md</code>; none of S1–S34 is in <code>literature/</code>; S2 and S1 "
+              "first, then S33 and S34):</p>",
+              table(["#", "source", "DOI"], srcs),
+              "</body></html>"]
+    with open(os.path.join(DOC, "review.html"), "w") as f:
+        f.write("\n".join(parts))
+    print(f"review page: {os.path.join(DOC, 'review.html')}  ({len(gb)} items, {nfail} FAIL; G0.8 values {g08}; "
+          f"max aspect M0 {amax['M0']:.0f}, M0x2 {amax['M0x2']:.0f}; {len(srcs)} sources missing)")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

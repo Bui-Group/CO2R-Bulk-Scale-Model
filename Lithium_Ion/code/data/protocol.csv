@@ -1,0 +1,7 @@
+# Charge-discharge protocol of the COMSOL study (liion2/cdc1) and the event times it produced.
+step,t_start_s,t_end_s,control,source
+"discharge, constant current",0,3079.165,I = -Qcell/3600 = -17.2 A until E_cell <= Vmin 2.8 V,"switch time from comsol_cell_voltage_probe.csv (E = 2.787 V, detected one step late; interpolated 2.8 V crossing 3060.6 s); slide 12 says 3075 s"
+rest after discharge,3079.165,3584.165,"I = 0; setting tredch = 500 s, but the reference rest lasted 505.000 s (ambiguity A19)",probe table; slide 12 says until 3580 s
+"charge, constant current",3584.165,6143.434,I = +Qcell/3600 until E_cell >= Vmax 4.2 V,probe table and solver log 'Implicit event 4 triggered at 6143.4' (E = 4.2144 V after an 84 s step; interpolated 4.2 V crossing 6067.7 s); slide 12 says 6144 s
+"charge, constant voltage",6143.434,7297.849,E_cell = 4.2 V until I <= Qcell/3600/20,solver log 'Implicit event 0 triggered at 7297.8'
+rest after charge,7297.849,7802.849,"I = 0; setting trech = 500 s, reference rest lasted 505.000 s (A19); then cycle_counter = 1 stops the solver",solver log 'Implicit event 1 triggered at 7802.8'; stop condition cycle_counter > 0

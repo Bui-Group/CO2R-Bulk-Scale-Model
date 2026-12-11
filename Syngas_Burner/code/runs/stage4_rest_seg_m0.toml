@@ -1,0 +1,37 @@
+# From rest by block sweeps (operator, 2026-11-21; O-35, Researcher B: build starter 2): PTC_STEP = :segregated. Each sweep
+# solves the reference's four groups in turn (flow; species; temperature; turbulence), each with its own block of the coupled
+# Jacobian and the others frozen, damped by 0.5 and limited cell by cell; the CFL grows by 1.3 per sweep whatever the merit
+# does; at a merit of 1e-2 the coupled march of the model of record takes over and ends with its steady solve, so a converged
+# state is a state of the model whatever the path. The k-growth cap unrelaxed on the swept case, DTAU_INFLOW = :on. Starts:
+# `coflow-k0` (at rest, the coflow's composition, §7.3's k₀, ω₀), then `air` (B6's, the reference's initial state). First
+# order, then the second-order jump of the model of record. Check: the jump's state against M0/default.
+# 2026-11-23: with the sweeps' mixing-length limit (√k/ω ≤ W/10) and their CFL ceiling (50); see O-35 for the earlier runs.
+stage = 4
+mesh  = "all"
+name  = "restsegM0"
+
+[switches]
+REACTIONS = "on"
+ENERGY = "solve"
+WALL_TREATMENT = "wallfunction"
+WF_FORM = "blended"
+LOCAL_DTAU = "factors"
+DTAU_SOURCE = "kgrowth_relax"
+TRACE_UPDATE = "log1p"
+SPECIES_NORM = "yequiv"
+MERIT_SCALE = "massflux"
+CFL_GROWTH = "easy"
+DTAU_INFLOW = "on"
+
+[numerics]
+max_iter_ptc = 40.0
+
+[stage4]
+coarse = "M0"
+fine = "M0x2"
+reuse_steady = false
+steady_after_stagnation = true
+cases = [
+  { name = "restseg-coflow-k0", mesh = "M0", start = "coflow-k0", switches = { CONVECTION = "upwind1", PTC_STEP = "segregated", DTAU_SOURCE = "kgrowth" } },
+  { name = "restseg-coflow-k0-jump", mesh = "M0", start = "case:M0/restseg-coflow-k0", numerics = { max_halvings = 2.0 } },
+]

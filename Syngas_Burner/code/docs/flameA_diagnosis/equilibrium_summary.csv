@@ -1,0 +1,5 @@
+# Flame A diagnosis, item 2. Temperatures at the stream pair's own Z_st, and the peak of each T(Z) with its Z.
+coflow,label,Z_st,T_complete_at_Zst_K,T_eq6_at_Zst_K,T_eq9_at_Zst_K,dissociation_drop_6_K,dissociation_drop_9_K,T_complete_peak_K,Z_complete_peak,T_eq6_peak_K,Z_eq6_peak,T_eq9_peak_K,Z_eq9_peak,Y9_CO_at_Zst,Y9_H2_at_Zst,Y9_O2_at_Zst,Y9_OH_at_Zst,Y9_H_at_Zst,Y9_O_at_Zst
+reference,"coflow Y_O2 = 0.21 (the model, seeds 1e-5), 292 K",0.27476,2242.0,2169.5,2160.2,72.5,81.8,2242.0,0.275,2179.4,0.284,2169.4,0.284,9.173e-03,1.003e-04,5.453e-03,1.167e-03,5.866e-06,8.025e-05
+air,"COFLOW_O2 = :air, Y_O2 = 0.233 (seeds 1e-5), 292 K",0.29595,2365.1,2256.1,2242.1,109.0,123.0,2365.1,0.296,2267.8,0.309,2252.8,0.308,1.384e-02,1.463e-04,8.125e-03,1.846e-03,1.125e-05,1.647e-04
+tnf,"the experiment's coflow (SANDchnDoc11 Table 2: humid, Y_O = 0.2356), 290 K",0.29288,2337.2,2236.9,2223.8,100.2,113.4,2337.2,0.293,2248.3,0.305,2234.2,0.305,1.270e-02,1.435e-04,7.519e-03,1.732e-03,1.009e-05,1.417e-04

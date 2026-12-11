@@ -1,0 +1,12 @@
+# Fuller-Schettler-Giddings diffusion volumes (cm^3/mol) for D_ij = 1.00e-3 T^1.75 sqrt(1/M_i + 1/M_j) / (p_atm (v_i^(1/3) + v_j^(1/3))^2) cm^2/s.
+# Primary source: Fuller, Schettler & Giddings, Ind. Eng. Chem. 58(5) (1966) 18-27, doi 10.1021/ie50677a007.
+# Status: primary source NOT yet opened. CO2, CO, H2, H2O values as in CO2R guide v7.2 sec. 6.3 (which cites Perry's 9th ed.);
+# N2 and O2 are the 1966 table values as recalled by the guide writer (lead only). The 1969 revision (Fuller, Ensley & Giddings,
+# J. Phys. Chem. 73 (1969) 3679) changes several values (decision O-4 in the guide). Replace every row's status on opening.
+species,v_cm3_mol,status,lead
+CO,18.9,primary source NOT yet opened,CO2R guide v7.2 sec 6.3 (Perry 9th ed.)
+O2,16.6,primary source NOT yet opened,guide writer recollection of the 1966 table
+CO2,26.9,primary source NOT yet opened,CO2R guide v7.2 sec 6.3 (Perry 9th ed.)
+H2,7.07,primary source NOT yet opened,CO2R guide v7.2 sec 6.3 (Perry 9th ed.)
+H2O,12.7,primary source NOT yet opened,CO2R guide v7.2 sec 6.3 (Perry 9th ed.)
+N2,17.9,primary source NOT yet opened,guide writer recollection of the 1966 table

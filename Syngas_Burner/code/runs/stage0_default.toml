@@ -1,0 +1,14 @@
+# Stage 0 run file (guide §14, §14.2): no solve; data, properties, meshes, state relations, expected magnitudes.
+stage = 0
+mesh  = "all"                       # Stage 0 builds and checks every mesh of data/tables/meshes.csv
+name  = "default"
+
+[switches]
+PROPS_CP = "nasa"                   # the model; :comsol_ratio is evaluated alongside as the G0.3 diagnostic
+
+[stage0]                            # sampling of the exported curves (plots only; not model inputs)
+mesh_exports = ["M0", "M0x2"]       # meshes whose faces are exported for P2
+cp_T = [200.0, 3000.0, 281]         # c_p,i(T): T from, to, points
+dm_T = [292.0, 2300.0, 201]         # D_i^m(T) in the fuel and in the coflow
+log10_Pe = [-3.0, 5.0, 161]         # Pr_T, Sc_T against Pe_t
+log10_mut_ratio = [-1.0, 4.0, 101]  # Sc_T,i against μ_T/μ in the fuel and the coflow at T0

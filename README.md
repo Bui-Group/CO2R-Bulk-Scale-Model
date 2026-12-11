@@ -5,6 +5,9 @@ Code and specification release accompanying the manuscript of the same title
 [arXiv:2610.10320](https://arxiv.org/abs/2610.10320)). This repository contains the
 machine-readable implementation guide used as the agent harness, the Julia
 models built from it, and the build dialogues recorded during each build.
+It also holds the two transfer models of the manuscript, a lithium-ion cell
+and a syngas jet flame (guides, build records and code), and the source data
+of the main figures.
 
 > Three substitutions were applied throughout, including inside quoted prompts
 > in the build dialogues: researcher names were replaced with the researcher
@@ -21,13 +24,16 @@ models built from it, and the build dialogues recorded during each build.
 
 | Folder | Manuscript section | Contents |
 |---|---|---|
-| `Implementation_Guide/` | Methods: *The implementation guide*; Supplementary Table 12 | Guide v7.1 as Markdown and PDF, the version the builds in `Builds/` were made from (`co2r_v7` from its predecessor, v7.0), with one correction to its Stage-5 section made on 2026-09-27, after the builds were complete (see *Stage-5 correction* below). The guide's closing revision notes were removed for this release, so the file is shorter than the 2,906 lines the build dialogues report; the same applies to the guide copies in `Planted_Error_Study/`. |
-| `Builds/Human_in_the_loop/` | Results: *Validation against COMSOL and experiment*, Fig. 2 (`co2r_v7_2`) and Fig. 3; Supplementary Note 8 (builds 1–3) | Three independent builds (`co2r_v7`, `co2r_v7_2`, `co2r_v7_3`) with a human reviewer at each stage gate. `co2r_v7` was built from guide v7.0 and its findings became v7.1. v7.0 is not included; `co2r_v7/GUIDE_CHANGE_PLAN_APPLIED.md` lists the changes, with line numbers that refer to v7.0. |
-| `Builds/Opus_autonomous/` | Results: *Fully autonomous builds*; Supplementary Note 8 (builds 4–6 = `Build_1` to `Build_3`) | Three Claude Opus 5 builds with stop gates bypassed and no human input. |
-| `Builds/Sonnet_autonomous/` | Results: *Fully autonomous builds*; Supplementary Note 8 (builds 7–9 = `Build_1` to `Build_3`) | Three Claude Sonnet 5 builds, same protocol. |
-| `Planted_Error_Study/` | Results: *Error handling with multiphysics agents*, Fig. 5; Supplementary Note 6 | `BaseCase` is the unmodified control. `Case_1` to `Case_4` each carry one planted defect. Each folder holds its guide (`BaseCase.md`, `Case_N_guide.md`) beside the build. These builds were re-run before release; see *Planted-error study* below. |
-| `COMSOL_Reference/` | Fig. 3; Methods: *Solve-time benchmarking*; Supplementary Note 3 | The COMSOL reference model (`.mph`) and plain-text exports from it (current densities, fluxes, species and rate profiles over the 61-potential sweep). |
-| `Intermediate_Build_Dialogues/` | Results: *Diagnostic transparency*; Supplementary Note 7 | Build dialogues of the six March 2026 builds against the first-generation guide (Builds A, B1, B2, C1, C2, D), dialogues only. |
+| `Implementation_Guide/` | Methods: *The implementation guide*; Supplementary Table 12 | Guide v7.2 as Markdown and PDF. The builds in `Builds/` were made from v7.1 (`co2r_v7` from its predecessor, v7.0). One correction to its Stage-5 section was made on 2026-09-27, after the builds were complete (see *Stage-5 correction* below); v7.2 includes it. v7.2 (2026-10-16) adds errata that leave the model, its parameter values and the solver unchanged: the CO₂ balance check of §12.6 now includes the buffer reactions, and several values and aliases are clarified. The guide's closing revision notes were removed for this release, so the file is shorter than the 2,906 lines the build dialogues report; the same applies to the guide copies in `Planted_Error_Study/`. |
+| `Builds/Human_in_the_loop/` | Results: *The original model: a CO₂ reduction porous electrode*, Fig. 2 (`co2r_v7_2`) and Fig. 3; Supplementary Note 8 (builds 1–3) | Three independent builds (`co2r_v7`, `co2r_v7_2`, `co2r_v7_3`) with a human reviewer at each stage gate. `co2r_v7` was built from guide v7.0 and its findings became v7.1. v7.0 is not included; `co2r_v7/GUIDE_CHANGE_PLAN_APPLIED.md` lists the changes, with line numbers that refer to v7.0. |
+| `Builds/Opus_autonomous/` | Results: *The original model: a CO₂ reduction porous electrode*; Supplementary Note 8 (builds 4–6 = `Build_1` to `Build_3`) | Three Claude Opus 5 builds with stop gates bypassed and no human input. |
+| `Builds/Sonnet_autonomous/` | Results: *The original model: a CO₂ reduction porous electrode*; Supplementary Note 8 (builds 7–9 = `Build_1` to `Build_3`) | Three Claude Sonnet 5 builds, same protocol. |
+| `Planted_Error_Study/` | Results: *Diagnostic transparency and error handling*, Fig. 3; Supplementary Note 6 | `BaseCase` is the unmodified control. `Case_1` to `Case_4` each carry one planted defect. Each folder holds its guide (`BaseCase.md`, `Case_N_guide.md`) beside the build. These builds were re-run before release; see *Planted-error study* below. |
+| `COMSOL_Reference/` | Fig. 2; Methods: *Solve-time benchmarking*; Supplementary Note 3 | The COMSOL reference model (`.mph`; opening it needs COMSOL Multiphysics) and plain-text exports from it (current densities, fluxes, species and rate profiles over the 61-potential sweep). |
+| `Intermediate_Build_Dialogues/` | Results: *Diagnostic transparency and error handling*; Supplementary Note 7 | Build dialogues of the six March 2026 builds against the first-generation guide (Builds A, B1, B2, C1, C2, D), dialogues only. |
+| `Lithium_Ion/` | Results: *Transfer of the staged workflow to other systems*, Table 1, Figs. 4–5; Methods: *Lithium-ion battery model*; Supplementary Note 11 | The lithium-ion transfer model: its implementation guide, build narrative and Julia code. It is verified against the COMSOL Application Gallery model 124881, which is not included. See its `README.md`. |
+| `Syngas_Burner/` | Results: *Transfer of the staged workflow to other systems*, Table 1, Figs. 4–5; Methods: *Syngas burner model*; Supplementary Note 12 | The syngas jet flame transfer model: its implementation guide, build dialogue, build narrative and Julia code, and the exports of our COMSOL re-solves of the Application Library model `round_jet_burner` (Gallery ID 14881; the model is not included). See its `README.md`. |
+| `Source_Data/` | Figs. 2, 3 and 5 | Source data of the main figures, one workbook per figure. See its `README.md`. |
 
 ## What is in each build folder
 
@@ -116,7 +122,7 @@ from the files by that much.
 
 The five builds in `Planted_Error_Study/` were first made with the solver of
 the earlier guide version their guide copies derive from. Before release each
-was ported to the solver of the released guide (v7.1) and every stage was
+was ported to the solver of guide v7.1 (unchanged in v7.2) and every stage was
 re-run. The solver sections of the five guide copies were replaced with the
 released text, and the build logs were edited to report the re-run's solver
 behaviour and numbers; passages and operator prompts that concerned only the
@@ -130,5 +136,12 @@ describes the procedure.
 
 Copyright © 2026 New York University and The University of British Columbia.
 
-The Julia source code in this repository (the `.jl` files) is released under
-the MIT License; see `LICENSE`. Other files are not covered by that license.
+Code is released under the MIT License: the Julia, Python, shell and batch
+files, the COMSOL Java template, the `.toml` files and the HTML templates the
+scripts read. The guides, build dialogues and narratives, logs, README files,
+data, source data and figures are released under CC BY 4.0, and so are our
+COMSOL model of CO₂ reduction and the exports of our COMSOL
+re-solves. Third-party content is covered by neither license and keeps its own
+terms: COMSOL's reference models and documentation and the values taken from
+them, the flame A measurements, the data of Romiluyi et al., and excerpts from
+published works. `LICENSE` gives the terms and lists that content.

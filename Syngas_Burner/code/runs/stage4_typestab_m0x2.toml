@@ -1,0 +1,36 @@
+# The type-stability change (operator, 2026-11-19): the same jump as run s4_all_solverM0x2_20261111-1105 (M0x2/default from the
+# converged M0x2/upwind1 state with :pardiso; 1,734.8 s on 20 threads, 21 pseudo-steps, 30 Newton iterations), after the change
+# that made the residual and the AD Jacobian type-stable (JetProblem parametric in P, sw, edm; the wall-function cache typed;
+# h_species without an Any array; function barriers in the Jacobian; bit-for-bit the same residual and Jacobian at six cached
+# states). In its own case directory. Expected: the same path and state, in less time.
+stage = 4
+mesh  = "all"
+name  = "typestabM0x2"
+
+[switches]
+REACTIONS = "on"
+ENERGY = "solve"
+WALL_TREATMENT = "wallfunction"
+WF_FORM = "blended"
+LOCAL_DTAU = "factors"
+DTAU_SOURCE = "kgrowth_relax"
+TRACE_UPDATE = "log1p"
+SPECIES_NORM = "yequiv"
+MERIT_SCALE = "massflux"
+CFL_GROWTH = "easy"
+
+[numerics]
+max_iter_ptc = 40.0
+
+[solver]
+linear = "pardiso"
+
+[stage4]
+coarse = "M0"
+fine = "M0x2"
+reuse_steady = true
+steady_after_stagnation = true
+cases = [
+  { name = "upwind1", mesh = "M0x2", start = "resume:resume/M0x2_upwind1_n00012.bin", reuse_only = true, switches = { CONVECTION = "upwind1" } },
+  { name = "jump-typestab", mesh = "M0x2", start = "case:M0x2/upwind1", numerics = { max_halvings = 2.0 } },
+]

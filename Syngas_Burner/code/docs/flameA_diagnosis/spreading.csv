@@ -1,0 +1,12 @@
+# Flame A diagnosis, item 3 (plots/flameA_spreading.py). Cold jet: V9/V10 fits over 30-100 D (B, z0, S); flame: the slope of the
+# velocity half-width over the LDV stations 20-60 D. Model: Favre means; LDV: Reynolds means (hazard 8). M0 only.
+flow,source,mesh/case,F_BETA,status,B,z0_D,S,method
+cold,record Stage 2 (G2.11 reproduced),M0/default,on,converged,6.161,3.76,0.0737,fields
+cold,"record Stage 2, radial lines",M0/default,on,converged,6.161,3.76,0.0724,lines 30-100 D
+cold,"first build, stagnated (NOT converged, F2-10)",M0/fbeta-off,off,stagnation (not converged),4.016,4.03,0.1019,lines 30-100 D
+cold,this item,M0/fa-default,on,converged,6.161,3.76,0.0737,fields
+cold,this item,M0/fa-fbeta-off-d,off,stagnation,4.016,4.03,0.1048,fields
+cold,this item,M0/fa-fbeta-off-u1,off (upwind1),stagnation,3.420,8.51,0.1080,lines 30-100 D
+flame,record Stage 4 (M0),M0/default,on,converged,,,0.0518,r_1/2 slope 20-60 D (LDV stations)
+flame,record Stage 4 (M0),M0/fbeta-off,off,converged,,,0.1020,r_1/2 slope 20-60 D (LDV stations)
+flame,"flame A LDV (Reynolds means, ETH)",,,data,,,0.0618,r_1/2 slope 20-60 D; both sides averaged

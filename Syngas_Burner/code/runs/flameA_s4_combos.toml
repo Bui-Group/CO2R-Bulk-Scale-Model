@@ -1,0 +1,44 @@
+# Flame A diagnosis, item 4 (2026-11-24; the owner agreed the scope; Opus 5.5 at xhigh). The combinations never run, on M0:
+# the experiment's inputs (case A of Stage 5b: COFLOW_O2 = :air, register R1; MU_MODEL = :fuel_value, register R3, with its own
+# fuel-inlet profile) with F_BETA = :off (hypothesis 2), without and with Sc_T = Pr_T = 0.7 (SCT_MODEL = PRT_MODEL =
+# :sensitivity, case B's value, chosen before Stage 5b). Tests of hypotheses, not findings; every value chosen before the run.
+# Starts. Both combinations start from the record's converged M0/default state (the Stage-4 run of record), as Stage 5b's A and B
+# and the Stage-4 F_BETA = :off case did; it is read through the driver's "resume:" form (the file itself, at the continuation
+# CFL0 10 that "case:" would use), so no case of the record is named in this run and none of its cached states is reused, polished
+# or moved. Two reproduction cases first, also from the record's files: fa-ref-upwind1 (the record's M0/upwind1, :upwind1) sets
+# REL_RES_TOL for G4.2 as the record's runs measured it (on M0/upwind1); fa-ref-default (the record's M0/default) must reproduce
+# the record (Z = 0.295 at 58.36 D, T peak 2144.1 K at 59.65 D) before either combination is read.
+# Fallback, decided before the run: if fa-A-fboff-sct07 does not converge from M0/default, it is rerun from the converged
+# fa-A-fboff (one switch away); if fa-A-fboff does not converge, it is rerun from the record's M0/fbeta-off. Anything that converges
+# by neither is reported as not converged.
+stage = 4
+mesh  = "all"
+name  = "fa-combos"
+
+[switches]
+REACTIONS = "on"
+ENERGY = "solve"
+WALL_TREATMENT = "wallfunction"
+WF_FORM = "blended"
+# the path devices of Stage 4 and 5b (runs/stage5b_A.toml)
+LOCAL_DTAU = "factors"
+DTAU_SOURCE = "kgrowth_relax"
+TRACE_UPDATE = "log1p"
+SPECIES_NORM = "yequiv"
+MERIT_SCALE = "massflux"
+CFL_GROWTH = "easy"
+
+[numerics]
+max_iter_ptc = 40.0
+
+[stage4]
+coarse = "M0"
+fine = "M0x2"
+reuse_steady = false
+steady_after_stagnation = true
+cases = [
+  { name = "fa-ref-upwind1", mesh = "M0", start = "resume:M0/upwind1/steady.bin@10", switches = { CONVECTION = "upwind1" } },
+  { name = "fa-ref-default", mesh = "M0", start = "resume:M0/default/steady.bin@10", export_fields = true, numerics = { max_halvings = 2.0 } },
+  { name = "fa-A-fboff", mesh = "M0", start = "resume:M0/default/steady.bin@10", export_fields = true, switches = { COFLOW_O2 = "air", MU_MODEL = "fuel_value", F_BETA = "off" } },
+  { name = "fa-A-fboff-sct07", mesh = "M0", start = "resume:M0/default/steady.bin@10", export_fields = true, switches = { COFLOW_O2 = "air", MU_MODEL = "fuel_value", F_BETA = "off", SCT_MODEL = "sensitivity", PRT_MODEL = "sensitivity" } },
+]

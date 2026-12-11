@@ -1,0 +1,36 @@
+# Stage 2 probe (guide §14.4 task 5): M0 :upwind1 from the §7.3 column on the guide's plain path after Researcher B's decision
+# (22:1x): the species in Y (SPECIES_VAR = :y, F2-8), the guide's PTC (CFL0 = 1), F2-5's outlet split on; F2-4's trace map,
+# F2-6's per-cell Δτ, F2-6b's source time scale and the jet-velocity continuation off (their defaults). A device is added back
+# only when a run shows it is needed, one at a time.
+stage = 2
+mesh  = "M0"
+name  = "probe"
+
+[switches]
+REACTIONS = "off"
+ENERGY = "frozen"
+WALL_TREATMENT = "wallfunction"
+WF_FORM = "blended"
+
+[numerics]
+# device 3 (F1-3's path device): probe 2240 with devices 1 and 2 rejected every attempt at CFL 1 with max_iter after 10
+# iterations, reducing the same 157 cells' Δτ six times without effect (their corrections do not scale with Δτ): the wall
+# cells' ω rising e⁶–e⁸ to the penalty target under the |Δℓ_ω| ≤ 2 guard, as in Stage 1 on M0×4
+max_iter_ptc = 40.0
+# device 4 (F1-3's other device): probe 2258 with devices 1–3 marched stably at CFL ≈ 1 (3–4 iterations, α = 1) but μ fell
+# ~1 % per step, so SER (p = 1) barely grew the CFL (0.98 at step 12) and the §12.4 stagnation rule would stop it near step 51;
+# the merit is carried by the flow and turbulence rows (k 20 %, v 16 %, ω 15 %, u 14 % of Σq²; scripts/diag/merit_groups.jl),
+# i.e. the jet still developing about one cell per step. Devices 1 and 2 bound the stiff cells' Δτ whatever the CFL.
+cfl0 = 100.0
+
+[stage2]
+identities = false
+cases = [
+  # device 1 (F2-6, LOCAL_DTAU = :factors): probe 2216 on the plain path stalled at CFL 1 on ω in the strip above the lip
+  # (ℓ_ω(21,144)) and, down to CFL 0.016, in damping on the coflow cells along the outer pipe wall (i = 41): source- and
+  # penalty-driven corrections that scale with Δτ_c
+  # device 2 (F2-6b, DTAU_SOURCE = :kgrowth): probe 2225 and the diagnostic show a singular pseudo-time Jacobian where Δτ_c
+  # λ_c ≈ 1 for the k growth rate λ = P_k/(ρk) − β*ω: in the strip at CFL 1 (|Δℓ_k| 2e20) and at the inner lip corner at CFL
+  # 0.25–0.03 (corrections growing as the CFL falls); device 1 (with its accumulation fixed) stays on
+  { name = "upwind1", mesh = "M0", switches = { CONVECTION = "upwind1", LOCAL_DTAU = "factors", DTAU_SOURCE = "kgrowth" } },
+]
