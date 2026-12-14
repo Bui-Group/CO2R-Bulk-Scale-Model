@@ -36,7 +36,7 @@ files `setup_session.md`, `dialog.md` and `battery_build_log.md` that the narrat
 ## License
 
 The code in `code/` (the Julia and Python files and the HTML template of the results page, with `Project.toml` and
-`Manifest.toml`) is released under the MIT License. The guide, the narrative, the README files and the data files are
-released under CC BY 4.0. Content taken from the COMSOL reference model or its documentation (which includes most of
-`code/data/`, as `LICENSE` lists), and excerpts from published papers, are not covered and keep their own terms. See
-`LICENSE` at the top of this repository.
+`Manifest.toml`) is released under the MIT License, and so are the guide, the narrative, the README files and the data
+files. Content taken from the COMSOL reference model or its documentation (which includes most of `code/data/`, as
+`LICENSE` lists), and excerpts from published papers, are not covered and keep their own terms. See `LICENSE` at the
+top of this repository.

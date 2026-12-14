@@ -49,4 +49,4 @@ The COMSOL series are results computed with COMSOL Multiphysics: of the authors'
 
 ## License
 
-The workbooks are released under CC BY 4.0, except third-party content: the experimental data (Figs. 2a, 2b, 5e and 5f) and the values read from the lithium-ion reference model file (the node coordinates of Fig. 5a and the COMSOL values of Figs. 5b and 5c). See `LICENSE` at the top of this repository (Part 3).
+The workbooks are released under the MIT License, except third-party content: the experimental data (Figs. 2a, 2b, 5e and 5f) and the values read from the lithium-ion reference model file (the node coordinates of Fig. 5a and the COMSOL values of Figs. 5b and 5c). See `LICENSE` at the top of this repository (Part 3).

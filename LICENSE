@@ -2,8 +2,9 @@ Copyright © 2026 New York University
 Copyright © 2026 The University of British Columbia
 
 This repository holds the material of three models: the CO₂ reduction model, the lithium-ion
-cell (Lithium_Ion/) and the syngas burner (Syngas_Burner/). Two licenses apply, by kind of file.
-Third-party content listed in Part 3 is not covered by either.
+cell (Lithium_Ion/) and the syngas burner (Syngas_Burner/). Everything the authors wrote is
+released under the MIT License: the code (Part 1) and all other files (Part 2). Third-party
+content listed in Part 3 is not covered.
 
 
 PART 1. CODE: MIT LICENSE
@@ -35,11 +36,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-PART 2. DOCUMENTS, DATA AND FIGURES: CC BY 4.0
+PART 2. DOCUMENTS, DATA AND FIGURES: MIT LICENSE
 
-All other files written by the authors are licensed under the Creative Commons Attribution 4.0
-International License (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
-(legal code: https://creativecommons.org/licenses/by/4.0/legalcode). This covers:
+All other files written by the authors are also released under the MIT License in Part 1, with
+"Software" read as these files and with the copyright notice above. This covers:
 
 - the implementation guides (Markdown and PDF), including the modified guides of the
   planted-error study;
@@ -56,8 +56,8 @@ International License (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
   model they come from is the COMSOL Application Library model round_jet_burner (Application
   Gallery ID 14881), which is not covered (Part 3).
 
-To attribute, cite the article that accompanies this repository (see README.md) and link to
-this repository.
+Please cite the article that accompanies this repository (see README.md) and link to this
+repository.
 
 
 PART 3. THIRD-PARTY CONTENT (NOT COVERED)

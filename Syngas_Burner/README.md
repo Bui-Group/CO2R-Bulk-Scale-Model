@@ -44,11 +44,10 @@ converted from these archives by `code/scripts/convert_tnf.py`; they keep the te
 
 ## License
 
-The code in `code/` (the Julia, Python, shell and batch files and the COMSOL Java template, with their project and
-run files) is released under the
-MIT License. The guide, the dialogue, the narrative, the README files and the data files we made are released
-under CC BY 4.0. So are the exports of our COMSOL re-solves (`code/comsol_reference/exports/`), which are our
-computed results; the model they come from, the Application Library model `round_jet_burner`, is not covered.
-The flame A measurements, content taken from the COMSOL reference model or its documentation,
-and excerpts from published papers are not covered and keep their own terms. See `LICENSE` at the top of this
+The code in `code/` (the Julia, Python, shell and batch files and the COMSOL Java template, with their project
+and run files) is released under the MIT License, and so are the guide, the dialogue, the narrative, the README
+files and the data files we made, and the exports of our COMSOL re-solves (`code/comsol_reference/exports/`),
+which are our computed results; the model they come from, the Application Library model `round_jet_burner`, is
+not covered. The flame A measurements, content taken from the COMSOL reference model or its documentation, and
+excerpts from published papers are not covered and keep their own terms. See `LICENSE` at the top of this
 repository.

@@ -136,12 +136,12 @@ describes the procedure.
 
 Copyright © 2026 New York University and The University of British Columbia.
 
-Code is released under the MIT License: the Julia, Python, shell and batch
-files, the COMSOL Java template, the `.toml` files and the HTML templates the
-scripts read. The guides, build dialogues and narratives, logs, README files,
-data, source data and figures are released under CC BY 4.0, and so are our
-COMSOL model of CO₂ reduction and the exports of our COMSOL
-re-solves. Third-party content is covered by neither license and keeps its own
-terms: COMSOL's reference models and documentation and the values taken from
-them, the flame A measurements, the data of Romiluyi et al., and excerpts from
-published works. `LICENSE` gives the terms and lists that content.
+Everything we wrote is released under the MIT License: the code (the Julia,
+Python, shell and batch files, the COMSOL Java template, the `.toml` files and
+the HTML templates the scripts read), the guides, build dialogues and
+narratives, logs, README files, data, source data and figures, our COMSOL
+model of CO₂ reduction and the exports of our COMSOL re-solves. Third-party
+content is not covered and keeps its own terms: COMSOL's reference models and
+documentation and the values taken from them, the flame A measurements, the
+data of Romiluyi et al., and excerpts from published works. `LICENSE` gives
+the terms and lists that content.
